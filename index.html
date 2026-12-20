@@ -3,73 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BillVault — Billing, EMI & Savings Tracker</title>
+  <title>BillVault — Personal Billing, EMI & Savings Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #e9f1f2;
+    html, body {
       margin: 0;
       padding: 0;
-      color: #0f172a;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f0f5f5;
+      color: #0f2a2e;
+      overflow-x: hidden;
     }
+
+    /* App Shell */
     .app-shell {
-      max-width: 440px;
+      max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
-      background: #f4f7f8;
-      display: flex;
-      flex-direction: column;
+      background: #f4f8f8;
       position: relative;
-      box-shadow: 0 10px 40px rgba(13, 92, 99, 0.14);
+      padding-bottom: 92px;
+      box-shadow: 0 0 40px rgba(13, 92, 99, 0.08);
     }
-    .fade-in { animation: fadeIn 0.25s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .card-lift {
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .card-lift:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(13, 92, 99, 0.10);
-      border-color: #b7d7da;
-    }
-    .progress-shimmer {
-      position: relative;
-      overflow: hidden;
-    }
-    .progress-shimmer::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
-      transform: translateX(-100%);
-      animation: shimmer 2.2s infinite;
-    }
-    @keyframes shimmer { 100% { transform: translateX(100%); } }
 
-    /* Donut chart locked inside container */
+    /* Donut Chart Lock (prevents SVG rotation drift) */
     .donut-wrap {
       position: relative;
-      width: 140px;
-      height: 140px;
+      width: 148px;
+      height: 148px;
       flex-shrink: 0;
+      margin: 0 auto;
     }
     .donut-svg {
-      width: 140px;
-      height: 140px;
+      width: 148px;
+      height: 148px;
       transform: rotate(-90deg);
       transform-origin: center;
       display: block;
       overflow: hidden;
     }
     .donut-segment {
+      fill: none;
       cursor: pointer;
-      transition: stroke-width 0.18s ease, opacity 0.18s ease;
+      transition: stroke-width 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
     .donut-center {
       position: absolute;
@@ -80,64 +60,28 @@
       justify-content: center;
       pointer-events: none;
       text-align: center;
+      padding: 12px;
     }
 
-    /* Bottom Navigation Hover Polish */
-    .nav-btn {
-      position: relative;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .nav-btn svg { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
-    .nav-btn:hover {
-      background: #e6f3f4;
-      color: #0D5C63;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(13, 92, 99, 0.12);
-    }
-    .nav-btn:hover svg { transform: scale(1.12); }
-    .nav-btn.active {
-      background: #e6f3f4;
-      color: #0D5C63;
-      font-weight: 800;
-    }
-    .nav-btn:active { transform: scale(0.95); }
-
-    /* Modal Backdrop */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.52);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 60;
-      padding: 0;
-    }
-    @media (min-width: 520px) {
-      .modal-backdrop { align-items: center; padding: 16px; }
-    }
-    .modal-sheet {
-      width: 100%;
-      max-width: 440px;
-      max-height: 90vh;
-      overflow-y: auto;
+    /* Play Store–Grade Card & Button Hover Polish */
+    .bv-card {
       background: #ffffff;
-      border-radius: 24px 24px 0 0;
-      padding: 18px 18px 24px;
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
-      animation: slideUp 0.22s ease-out;
+      border-radius: 20px;
+      border: 1px solid rgba(13, 92, 99, 0.08);
+      box-shadow: 0 4px 18px rgba(13, 92, 99, 0.06);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     }
-    @media (min-width: 520px) {
-      .modal-sheet { border-radius: 24px; }
+    .bv-card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(13, 92, 99, 0.12);
     }
-    @keyframes slideUp {
-      from { transform: translateY(30px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
+
+    /* Compact EMI Label Card */
     .emi-label-card {
       position: relative;
       overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease;
     }
     .emi-label-card::before {
       content: '';
@@ -149,136 +93,310 @@
       background: linear-gradient(180deg, #0D5C63, #10b981);
       transition: width 0.2s ease;
     }
-    .emi-label-card:hover::before { width: 6px; }
+    .emi-label-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(13, 92, 99, 0.14);
+      border-color: rgba(13, 92, 99, 0.28);
+    }
+    .emi-label-card:hover::before {
+      width: 6px;
+    }
+    .emi-label-card:hover .view-table-pill {
+      background: #0D5C63;
+      color: #ffffff;
+    }
+
+    /* Progress Bar Shimmer */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .progress-shimmer {
+      background: linear-gradient(90deg, #0D5C63 0%, #148892 40%, #0D5C63 80%);
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+    }
+
+    /* Bottom Nav Hover & Active */
+    .nav-btn {
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      border-radius: 16px;
+    }
+    .nav-btn svg {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-btn:hover {
+      background: #e6f3f4;
+      color: #0D5C63;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(13, 92, 99, 0.12);
+    }
+    .nav-btn:hover svg {
+      transform: scale(1.12);
+    }
+    .nav-btn:active {
+      transform: scale(0.95);
+    }
+    .nav-btn.active {
+      background: #e6f3f4;
+      color: #0D5C63;
+      font-weight: 700;
+    }
+
+    /* Hide Scrollbars Cleanly */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    input[type="range"] { accent-color: #0D5C63; }
+
+    /* Modal Sheet Animation */
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-anim {
+      animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Range Slider Styling */
+    input[type="range"] {
+      accent-color: #0D5C63;
+    }
+
+    /* Tooltip */
+    #donutTooltip {
+      position: fixed;
+      z-index: 90;
+      width: 240px;
+      pointer-events: none;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 42, 46, 0.94);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: opacity 0.15s ease;
+    }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Deep-Teal Header -->
-    <header class="bg-[#0D5C63] text-white px-4 pt-4 pb-5 rounded-b-[28px] shadow-md sticky top-0 z-30">
-      <div class="flex items-center justify-between gap-3">
+
+  <!-- Floating Donut Hover Tooltip -->
+  <div id="donutTooltip" class="hidden"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] hidden bg-[#0f2a2e] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-white/10"></div>
+
+  <!-- Modal / Bottom Sheet Container -->
+  <div id="modalRoot" class="fixed inset-0 z-[100] hidden items-end sm:items-center justify-center bg-black/45 backdrop-blur-[2px] p-0 sm:p-4">
+    <div id="modalCard" class="sheet-anim w-full max-w-[460px] max-h-[90vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl"></div>
+  </div>
+
+  <!-- Login Gate -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0D5C63] via-[#0b4b51] to-[#083438]">
+    <div class="w-full max-w-[400px] bg-white rounded-3xl p-6 shadow-2xl relative">
+      <!-- Small Admin Key Icon -->
+      <button onclick="openAdminAuthModal()" title="Admin Control Panel"
+        class="absolute top-5 right-5 p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-600 transition shadow-sm border border-amber-200">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-12 h-12 rounded-2xl bg-[#0D5C63] text-white flex items-center justify-center text-xl font-extrabold shadow-lg">
+          ₹
+        </div>
         <div>
-          <h1 class="text-lg font-extrabold tracking-tight flex items-center gap-1.5">
-            <span>BillVault</span>
-            <span class="text-[10px] font-bold bg-white/15 px-2 py-0.5 rounded-full">v2.5</span>
-          </h1>
+          <h1 class="text-2xl font-extrabold text-[#0f2a2e] leading-tight">BillVault</h1>
+          <p class="text-xs text-slate-500">Private Billing, EMI & Savings Vault</p>
+        </div>
+      </div>
+
+      <!-- Admin Announcement Banner on Login -->
+      <div id="loginAdminBanner" class="hidden mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed"></div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Your Secret User ID / Name</label>
+          <input id="loginUserId" type="text" required placeholder="e.g. raju, priya2026"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0D5C63] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Secret Password</label>
+          <input id="loginPassword" type="password" required placeholder="Enter your password"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0D5C63] text-sm" />
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-600 select-none cursor-pointer">
+          <input id="loginRemember" type="checkbox" class="rounded text-[#0D5C63] focus:ring-[#0D5C63]" />
+          Save Password on this device (Remember Me)
+        </label>
+        <p id="loginError" class="hidden text-xs text-rose-600 font-medium"></p>
+        <button id="loginSubmitBtn" type="submit"
+          class="w-full py-3 rounded-xl bg-[#0D5C63] hover:bg-[#09474c] text-white font-bold text-sm shadow-lg transition active:scale-[0.99]">
+          Sign In / Create Private Vault
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400 text-center">
+        Current month syncs to Cloud • Past months auto-archive locally on the 1st.
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-40 bg-[#0D5C63] text-white px-4 pt-4 pb-3.5 rounded-b-3xl shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight truncate">BillVault</h1>
+            <span id="headerUserPill" class="text-[10px] font-semibold bg-white/15 px-2 py-0.5 rounded-full truncate max-w-[110px]"></span>
+          </div>
           <div class="flex items-center gap-1.5 mt-0.5">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-300 inline-block"></span>
-            <span id="syncStatusText" class="text-[10px] text-teal-100 font-medium">Offline Mode • Saved Locally</span>
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-300 inline-block"></span>
+            <span id="syncStatusText" class="text-[11px] text-teal-100 truncate">Cloud Ready</span>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="switchTab('emis')" class="relative w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="EMI Alerts">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+        <div class="flex items-center gap-1.5">
+          <!-- Admin Key -->
+          <button onclick="openAdminAuthModal()" title="Admin Panel"
+            class="p-2 rounded-xl bg-white/10 hover:bg-amber-400/30 text-amber-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
             </svg>
-            <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
           </button>
-          <button onclick="openSettingsModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="Settings & Cloud Sync">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          <!-- EMI Alerts -->
+          <button onclick="switchTab('emis')" title="Upcoming EMIs"
+            class="relative p-2 rounded-xl bg-white/10 hover:bg-white/20 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span id="notifBadge" class="hidden absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[9px] font-bold px-1 rounded-full min-w-[15px] text-center"></span>
+          </button>
+          <!-- Settings -->
+          <button onclick="openSettingsModal()" title="Settings & Backups"
+            class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Main Scrollable Content -->
-    <main id="appMain" class="flex-1 px-4 pt-4 pb-24"></main>
+    <!-- Main Dynamic Content -->
+    <main id="mainContent" class="px-4 pt-4 space-y-4"></main>
 
     <!-- Floating Add Button -->
-    <button onclick="openExpenseModal()" class="fixed bottom-20 right-4 sm:right-[calc(50%-204px)] w-12 h-12 rounded-2xl bg-[#0D5C63] text-white shadow-xl flex items-center justify-center text-2xl font-bold hover:bg-[#09474d] active:scale-95 transition z-30" title="Add Expense">+</button>
+    <button onclick="openExpenseModal()"
+      class="fixed bottom-20 right-4 sm:right-[calc(50%-224px)] z-30 w-13 h-13 p-3.5 rounded-2xl bg-[#0D5C63] hover:bg-[#09474c] text-white shadow-xl transition active:scale-95 flex items-center justify-center">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+    </button>
 
-    <!-- Bottom Navigation Bar (5 Tabs) -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-1.5 flex items-center justify-between gap-1 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
-      <button data-tab="home" onclick="switchTab('home')" class="nav-btn active flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-2xl text-[10px] font-semibold text-slate-500 flex-1">
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-2 flex items-center justify-around shadow-[0_-6px_24px_rgba(13,92,99,0.06)]">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn active flex-1 py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-500">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
         </svg>
-        <span>Home</span>
+        Home
       </button>
-      <button data-tab="expenses" onclick="switchTab('expenses')" class="nav-btn flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-2xl text-[10px] font-semibold text-slate-500 flex-1">
+      <button onclick="switchTab('expenses')" data-tab="expenses" class="nav-btn flex-1 py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-500">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
         </svg>
-        <span>Expenses</span>
+        Expenses
       </button>
-      <button data-tab="emis" onclick="switchTab('emis')" class="nav-btn flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-2xl text-[10px] font-semibold text-slate-500 flex-1">
+      <button onclick="switchTab('emis')" data-tab="emis" class="nav-btn flex-1 py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-500">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
         </svg>
-        <span>EMIs</span>
+        EMIs
       </button>
-      <button data-tab="savings" onclick="switchTab('savings')" class="nav-btn flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-2xl text-[10px] font-semibold text-slate-500 flex-1">
+      <button onclick="switchTab('savings')" data-tab="savings" class="nav-btn flex-1 py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-500">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
         </svg>
-        <span>Savings</span>
+        Savings
       </button>
-      <button data-tab="analytics" onclick="switchTab('analytics')" class="nav-btn flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-2xl text-[10px] font-semibold text-slate-500 flex-1">
+      <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn flex-1 py-1.5 px-1 flex flex-col items-center gap-0.5 text-[10px] font-semibold text-slate-500">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
         </svg>
-        <span>Analytics</span>
+        Analytics
       </button>
     </nav>
-
-    <!-- Floating Hover Tooltip for Donut Chart -->
-    <div id="donutTooltip" class="hidden fixed z-50 pointer-events-none bg-slate-900/95 backdrop-blur-md text-white px-3.5 py-3 rounded-2xl shadow-2xl text-xs border border-white/15 min-w-[190px] max-w-[240px]"></div>
-
-    <!-- Modal Root -->
-    <div id="modalRoot"></div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl"></div>
   </div>
 
   <script>
-    // =========================================================================
-    // CONSTANTS & CATEGORY DEFINITIONS
-    // =========================================================================
-    const STORAGE_KEY = 'billvault_data_v2';
-    const SUPABASE_CFG_KEY = 'billvault_supabase_cfg';
+    // =========================================================
+    // BUILT-IN SUPABASE CONFIG & CONSTANTS
+    // =========================================================
+    const BUILTIN_SB_URL = 'https://ucagsberortpctcpmkze.supabase.co';
+    const BUILTIN_SB_KEY = 'sb_publishable_r_tDr9ZMQScviyyGVnMPxA_aMYm47Jy';
+    const ADMIN_PASSWORD_KEY = '400814';
+    const ADMIN_DOC_ID = '__billvault_admin_config__';
+
+    const SESSION_KEY = 'billvault_active_user_v3';
+    const REMEMBER_KEY = 'billvault_remembered_login_v3';
+    const ARCHIVE_PREFIX = 'billvault_archive_';
+    const DATA_PREFIX = 'billvault_user_data_';
 
     const CATEGORIES = [
-      { name: 'Fuel', color: '#f59e0b', icon: '⛽' },
-      { name: 'Groceries', color: '#10b981', icon: '🛒' },
-      { name: 'Electricity', color: '#0ea5e9', icon: '⚡' },
-      { name: 'Internet', color: '#0D5C63', icon: '🌐' },
-      { name: 'Mobile Recharge', color: '#8b5cf6', icon: '📱' },
-      { name: 'Bike Maintenance', color: '#64748b', icon: '🏍️' },
-      { name: 'Movie / Entertainment', color: '#e11d48', icon: '🎬' },
-      { name: 'Dining', color: '#ef4444', icon: '🍽️' },
-      { name: 'Shopping', color: '#ec4899', icon: '🛍️' },
-      { name: 'Rent', color: '#6366f1', icon: '🏠' },
-      { name: 'Medical', color: '#14b8a6', icon: '💊' },
-      { name: 'Slice / Credit Card', color: '#d946ef', icon: '💳' },
-      { name: 'Other', color: '#94a3b8', icon: '📌' }
+      { name: 'Fuel', icon: '⛽', color: '#f59e0b' },
+      { name: 'Bike Maintenance', icon: '🏍️', color: '#d97706' },
+      { name: 'Groceries', icon: '🛒', color: '#10b981' },
+      { name: 'Electricity', icon: '⚡', color: '#0ea5e9' },
+      { name: 'Internet', icon: '📶', color: '#0D5C63' },
+      { name: 'Mobile Recharge', icon: '📱', color: '#6366f1' },
+      { name: 'Movie / Entertainment', icon: '🎬', color: '#e11d48' },
+      { name: 'Dining', icon: '🍽️', color: '#ef4444' },
+      { name: 'Shopping', icon: '🛍️', color: '#8b5cf6' },
+      { name: 'Rent', icon: '🏠', color: '#14b8a6' },
+      { name: 'Medical', icon: '🏥', color: '#ec4899' },
+      { name: 'Slice / Credit Card', icon: '💳', color: '#c026d3' },
+      { name: 'Other', icon: '📦', color: '#64748b' }
     ];
+    const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.name, c]));
+    const EMI_PROVIDER_CHIPS = ['Slice', 'HDFC Credit Card', 'Bajaj Finserv', 'Amazon Pay Later', 'Flipkart Pay Later', 'Phone Loan', 'Bike Loan'];
+    const SALARY_CHIPS = ['Give to Dad', 'Give to Mom', 'Personal Savings', 'Emergency Fund', 'Room Rent', 'Bike EMI', 'Investments'];
 
-    const CAT_MAP = {};
-    CATEGORIES.forEach(c => { CAT_MAP[c.name] = c; });
-
-    const EMI_PROVIDER_CHIPS = ['Slice', 'Lazypay', 'Simpl', 'HDFC Credit Card', 'ICICI Card', 'Bajaj Finserv', 'Phone Loan', 'Bike Loan'];
+    // =========================================================
+    // GLOBAL APP STATE
+    // =========================================================
+    let currentUserId = null;
+    let currentUserHash = null;
+    let state = getDefaultState();
+    let adminConfig = {
+      dialogTitle: '',
+      dialogMessage: '',
+      showDialog: false,
+      reportedDbMb: 0,
+      updatedAt: ''
+    };
 
     let activeTab = 'home';
     let analyticsSubTab = 'overview'; // 'overview' | 'salary'
-    let selectedDonutCat = null;
-    let expenseSearch = '';
+    let selectedYearMonth = getCurrentYearMonth();
+    let selectedDonutCategory = null;
+    let expenseSearchQuery = '';
     let expenseFilterCat = 'All';
-    let selectedYearMonth = (() => {
+    let syncTimeout = null;
+
+    // =========================================================
+    // DATE & FORMAT HELPERS
+    // =========================================================
+    function getCurrentYearMonth() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    })();
+    }
 
-    // =========================================================================
-    // DATE & FORMATTING HELPERS
-    // =========================================================================
     function toIsoDate(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
@@ -291,199 +409,485 @@
 
     function fmtYearMonthLabel(ym) {
       const [y, m] = ym.split('-').map(Number);
-      return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      return new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'long', year: 'numeric' });
     }
 
     function fmtMonthShort(ym) {
       const [y, m] = ym.split('-').map(Number);
-      return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+      return new Date(y, m - 1, 1).toLocaleString('en-IN', { month: 'short', year: '2-digit' });
     }
 
     function fmtDate(iso) {
       if (!iso) return '';
-      const d = new Date(iso + 'T00:00:00');
-      return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleString('en-IN', { day: 'numeric', month: 'short' });
+    }
+
+    function fmtMoney(n) {
+      const cur = (state && state.settings && state.settings.currency) ? state.settings.currency : '₹';
+      const val = Number(n) || 0;
+      return `${cur}${Math.round(val).toLocaleString('en-IN')}`;
     }
 
     function escapeHtml(str) {
-      return String(str == null ? '' : str)
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function fmtMoney(val) {
-      const sym = (state && state.settings && state.settings.currency) ? state.settings.currency : '₹';
-      const num = Number(val || 0);
-      return `${sym}${num.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+        .replace(/'/g, '&#39;');
     }
 
     function getDaysUntil(iso) {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const target = new Date(iso + 'T00:00:00');
+      const [y, m, d] = iso.split('-').map(Number);
+      const target = new Date(y, m - 1, d);
       return Math.round((target - today) / (1000 * 60 * 60 * 24));
     }
 
-    function getVarianceBadge(planned, actual) {
-      const p = Number(planned || 0);
-      const a = Number(actual || 0);
-      if (p <= 0) return '';
-      const diff = a - p;
-      if (diff === 0) return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700">Exact</span>`;
-      if (diff > 0) return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700">+${fmtMoney(diff)} extra</span>`;
-      return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700">-${fmtMoney(Math.abs(diff))} below</span>`;
-    }
-
-    let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
       if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    // =========================================================================
-    // DEFAULT DEMO DATA & STATE MANAGEMENT
-    // =========================================================================
-    function calculateInterestForMonth(principal, remainingPrincipal, monthlyRatePct, mode) {
-      const rate = Number(monthlyRatePct || 0);
-      if (rate <= 0) return 0;
-      const base = mode === 'flat' ? Number(principal || 0) : Math.max(0, Number(remainingPrincipal || 0));
-      return Math.round((base * rate) / 100);
-    }
-
-    function generateInstallments(startYm, dueDay, months, plannedAmount, totalPrincipal, interestRate, interestMode) {
-      const arr = [];
-      const [sy, sm] = startYm.split('-').map(Number);
-      const principalVal = Number(totalPrincipal || (plannedAmount * months));
-      const rate = Number(interestRate || 0);
-      const mode = interestMode || 'reducing';
-      const basePrincipalPerMonth = months > 0 ? principalVal / months : 0;
-
-      for (let i = 0; i < months; i++) {
-        const d = new Date(sy, sm - 1 + i, 1);
-        const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-        const day = Math.min(Math.max(1, Number(dueDay || 5)), lastDay);
-        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        const remainingBefore = Math.max(0, principalVal - (basePrincipalPerMonth * i));
-        const interestAmt = calculateInterestForMonth(principalVal, remainingBefore, rate, mode);
-        const planned = rate > 0 ? Math.round(basePrincipalPerMonth + interestAmt) : Number(plannedAmount);
-
-        arr.push({
-          monthIndex: i + 1,
-          yearMonth: ym,
-          dueDate: `${ym}-${String(day).padStart(2, '0')}`,
-          plannedAmount: planned,
-          principalPart: Math.round(basePrincipalPerMonth),
-          interestPart: interestAmt,
-          actualAmount: null,
-          paid: false,
-          paidDate: null,
-          note: ''
-        });
+    async function sha256(str) {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch {
+        // Simple fallback if crypto.subtle unavailable
+        let h = 0;
+        for (let i = 0; i < str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+        return 'fb_' + Math.abs(h).toString(16);
       }
-      return arr;
     }
 
+    // =========================================================
+    // CLEAN EMPTY DEFAULT STATE (NO DEMO DATA)
+    // =========================================================
     function getDefaultState() {
-      const ym = selectedYearMonth;
-      const sliceInst = generateInstallments(ym, 5, 3, 2000);
-      sliceInst[0].paid = true;
-      sliceInst[0].actualAmount = 2180;
-      sliceInst[0].paidDate = `${ym}-05`;
-      sliceInst[0].note = 'Includes processing fee';
-
       return {
         settings: {
           currency: '₹',
           monthlyBudget: 12000,
           warningPct: 80,
-          monthlySalary: 35000
+          monthlySalary: 0
         },
-        expenses: [
-          { id: 'exp-1', title: 'Monthly Groceries', category: 'Groceries', amount: 2450, plannedAmount: 2500, date: `${ym}-03`, method: 'UPI', notes: 'Supermarket' },
-          { id: 'exp-2', title: 'Electricity Bill', category: 'Electricity', amount: 1320, plannedAmount: 1200, date: `${ym}-07`, method: 'UPI', notes: '' },
-          { id: 'exp-3', title: 'Petrol Refill', category: 'Fuel', amount: 1050, plannedAmount: 1000, date: `${ym}-11`, method: 'Cash', bikeOwner: 'My Bike', bikeNumber: 'AP 04 AB 1234', notes: 'Full tank' },
-          { id: 'exp-4', title: 'Jio Fiber', category: 'Internet', amount: 799, plannedAmount: 799, date: `${ym}-09`, method: 'UPI', notes: '' },
-          { id: 'exp-5', title: 'Weekend Movie', category: 'Movie / Entertainment', amount: 540, plannedAmount: 500, date: `${ym}-14`, method: 'UPI', movieName: 'Pushpa 2', theatreName: 'Mukta A2', ticketNotes: '2 tickets + popcorn', notes: '' },
-          { id: 'exp-6', title: 'Dinner Out', category: 'Dining', amount: 449, plannedAmount: 400, date: `${ym}-16`, method: 'Cash', notes: 'With friends' },
-          { id: 'exp-7', title: 'Jio Recharge', category: 'Mobile Recharge', amount: 299, plannedAmount: 299, date: `${ym}-12`, method: 'UPI', rechargeNumber: '9876543210', rechargeOwner: 'My Number', notes: '28 days plan' }
-        ],
-        emis: [
-          {
-            id: 'emi-1',
-            provider: 'Slice',
-            monthlyAmount: 2000,
-            months: 3,
-            startYearMonth: ym,
-            dueDay: 5,
-            notes: 'Sample 3-month Slice EMI (Month 1 paid ₹2,180)',
-            installments: sliceInst
-          }
-        ],
-        savings: [
-          { id: 'sav-1', title: 'Emergency Fund', amount: 3000, date: `${ym}-01`, notes: 'Monthly auto-save' },
-          { id: 'sav-2', title: 'Bike Service Reserve', amount: 1200, date: `${ym}-10`, notes: 'Set aside from salary' }
-        ],
-        salaryAllocations: [
-          { id: 'sal-1', title: 'Give to Dad', amount: 10000, category: 'Family', notes: 'Monthly home support' },
-          { id: 'sal-2', title: 'Personal Savings', amount: 5000, category: 'Savings', notes: 'Transfer to savings account' },
-          { id: 'sal-3', title: 'Room / Bills Reserve', amount: 4000, category: 'Bills', notes: 'Rent, electricity & Wi-Fi' }
-        ]
+        expenses: [],
+        emis: [],
+        savings: [],
+        salaryAllocations: []
       };
     }
 
-    function loadState() {
+    function normalizeState(parsed) {
+      const def = getDefaultState();
+      if (!parsed || typeof parsed !== 'object') return def;
+      return {
+        settings: { ...def.settings, ...(parsed.settings || {}) },
+        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+        emis: Array.isArray(parsed.emis) ? parsed.emis : [],
+        savings: Array.isArray(parsed.savings) ? parsed.savings : [],
+        salaryAllocations: Array.isArray(parsed.salaryAllocations) ? parsed.salaryAllocations : []
+      };
+    }
+
+    // =========================================================
+    // AUTOMATIC 1ST-OF-MONTH LOCAL ARCHIVE SYSTEM
+    // =========================================================
+    function getArchiveKey(userId, ym) {
+      return `${ARCHIVE_PREFIX}${userId}_${ym}`;
+    }
+
+    function readArchive(userId, ym) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
-        const parsed = JSON.parse(raw);
-        if (!parsed.settings || !Array.isArray(parsed.expenses) || !Array.isArray(parsed.emis)) return getDefaultState();
-        if (!Array.isArray(parsed.savings)) parsed.savings = [];
-        if (!Array.isArray(parsed.salaryAllocations)) parsed.salaryAllocations = [];
-        if (parsed.settings.monthlySalary == null) parsed.settings.monthlySalary = 35000;
-        return parsed;
-      } catch (e) {
-        return getDefaultState();
+        const raw = localStorage.getItem(getArchiveKey(userId, ym));
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
       }
     }
 
-    let state = loadState();
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      updateHeaderStatus();
-      updateNotifBadge();
-    }
-
-    function isSupabaseConfigured() {
-      try {
-        const cfg = JSON.parse(localStorage.getItem(SUPABASE_CFG_KEY) || '{}');
-        return Boolean(cfg.url && cfg.key);
-      } catch (e) {
-        return false;
+    function listArchiveMonths(userId) {
+      const prefix = `${ARCHIVE_PREFIX}${userId}_`;
+      const months = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(prefix)) {
+          months.push(k.slice(prefix.length));
+        }
       }
+      return months.sort().reverse();
     }
 
-    function updateHeaderStatus() {
+    // Moves any past-month expenses & savings into local archive folders so Supabase holds ONLY the current month
+    function archivePastMonthsIfNeeded(userId) {
+      if (!userId || !state) return false;
+      const currentYm = getCurrentYearMonth();
+      const oldExpByMonth = {};
+      const oldSavByMonth = {};
+      const keepExp = [];
+      const keepSav = [];
+
+      state.expenses.forEach(exp => {
+        const ym = (exp.date || '').slice(0, 7);
+        if (ym && ym < currentYm) {
+          if (!oldExpByMonth[ym]) oldExpByMonth[ym] = [];
+          oldExpByMonth[ym].push(exp);
+        } else {
+          keepExp.push(exp);
+        }
+      });
+
+      state.savings.forEach(sav => {
+        const ym = (sav.date || '').slice(0, 7);
+        if (ym && ym < currentYm) {
+          if (!oldSavByMonth[ym]) oldSavByMonth[ym] = [];
+          oldSavByMonth[ym].push(sav);
+        } else {
+          keepSav.push(sav);
+        }
+      });
+
+      const oldMonths = new Set([...Object.keys(oldExpByMonth), ...Object.keys(oldSavByMonth)]);
+      if (oldMonths.size === 0) return false;
+
+      oldMonths.forEach(ym => {
+        const existing = readArchive(userId, ym) || { yearMonth: ym, expenses: [], savings: [] };
+        const mergedExp = [...existing.expenses, ...(oldExpByMonth[ym] || [])];
+        const mergedSav = [...existing.savings, ...(oldSavByMonth[ym] || [])];
+        localStorage.setItem(getArchiveKey(userId, ym), JSON.stringify({
+          yearMonth: ym,
+          archivedAt: new Date().toISOString(),
+          expenses: mergedExp,
+          savings: mergedSav
+        }));
+      });
+
+      state.expenses = keepExp;
+      state.savings = keepSav;
+      localStorage.setItem(DATA_PREFIX + userId, JSON.stringify(state));
+      showToast(`Archived ${oldMonths.size} past month(s) to local storage`);
+      return true;
+    }
+
+    function downloadArchivedMonth(ym) {
+      const arch = readArchive(currentUserId, ym);
+      if (!arch) return showToast('Archive not found');
+      const blob = new Blob([JSON.stringify(arch, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `billvault_${currentUserId}_archive_${ym}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${ym} archive!`);
+    }
+
+    // =========================================================
+    // SUPABASE REST HELPERS
+    // =========================================================
+    async function sbFetchRow(docId) {
+      const url = `${BUILTIN_SB_URL}/rest/v1/billvault_data?id=eq.${encodeURIComponent(docId)}&select=*`;
+      const res = await fetch(url, {
+        headers: {
+          'apikey': BUILTIN_SB_KEY,
+          'Authorization': `Bearer ${BUILTIN_SB_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      return rows.length ? rows[0] : null;
+    }
+
+    async function sbUpsertRow(docId, payloadObj) {
+      const url = `${BUILTIN_SB_URL}/rest/v1/billvault_data`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'apikey': BUILTIN_SB_KEY,
+          'Authorization': `Bearer ${BUILTIN_SB_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify({
+          id: docId,
+          payload: payloadObj,
+          updated_at: new Date().toISOString()
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return true;
+    }
+
+    async function sbListAllRows() {
+      const url = `${BUILTIN_SB_URL}/rest/v1/billvault_data?select=id,payload,updated_at`;
+      const res = await fetch(url, {
+        headers: {
+          'apikey': BUILTIN_SB_KEY,
+          'Authorization': `Bearer ${BUILTIN_SB_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    async function sbDeleteRow(docId) {
+      const url = `${BUILTIN_SB_URL}/rest/v1/billvault_data?id=eq.${encodeURIComponent(docId)}`;
+      const res = await fetch(url, {
+        method: 'DELETE',
+        headers: {
+          'apikey': BUILTIN_SB_KEY,
+          'Authorization': `Bearer ${BUILTIN_SB_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return true;
+    }
+
+    function updateHeaderStatus(customText) {
       const dot = document.getElementById('syncDot');
       const txt = document.getElementById('syncStatusText');
       if (!dot || !txt) return;
       if (!navigator.onLine) {
         dot.className = 'w-2 h-2 rounded-full bg-rose-400 inline-block';
         txt.textContent = 'No Internet • Saved Locally';
-      } else if (isSupabaseConfigured()) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-300 inline-block shadow-[0_0_6px_#6ee7b7]';
-        txt.textContent = 'Supabase Connected';
+      } else if (customText) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-300 inline-block';
+        txt.textContent = customText;
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-300 inline-block';
-        txt.textContent = 'Offline Mode • Local Storage';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-300 inline-block';
+        txt.textContent = 'Cloud Synced (Current Month)';
       }
+    }
+
+    function saveState() {
+      if (!currentUserId) return;
+      localStorage.setItem(DATA_PREFIX + currentUserId, JSON.stringify(state));
+      updateNotifBadge();
+      if (navigator.onLine) {
+        updateHeaderStatus('Syncing...');
+        clearTimeout(syncTimeout);
+        syncTimeout = setTimeout(async () => {
+          try {
+            await sbUpsertRow(currentUserId, {
+              authHash: currentUserHash,
+              data: state
+            });
+            updateHeaderStatus('Cloud Synced (Current Month)');
+          } catch {
+            updateHeaderStatus('Offline • Saved Locally');
+          }
+        }, 700);
+      } else {
+        updateHeaderStatus();
+      }
+    }
+
+    // =========================================================
+    // AUTH & ADMIN CONFIG BOOTSTRAP
+    // =========================================================
+    async function loadAdminConfig() {
+      if (!navigator.onLine) return;
+      try {
+        const row = await sbFetchRow(ADMIN_DOC_ID);
+        if (row && row.payload) {
+          adminConfig = { ...adminConfig, ...row.payload };
+          const banner = document.getElementById('loginAdminBanner');
+          if (banner && adminConfig.showDialog && adminConfig.dialogMessage) {
+            banner.innerHTML = `<div class="font-bold mb-0.5">${escapeHtml(adminConfig.dialogTitle || 'Notice from Admin')}</div><div>${escapeHtml(adminConfig.dialogMessage)}</div>`;
+            banner.classList.remove('hidden');
+          } else if (banner) {
+            banner.classList.add('hidden');
+          }
+        }
+      } catch {}
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const rawId = document.getElementById('loginUserId').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const pwd = document.getElementById('loginPassword').value;
+      const remember = document.getElementById('loginRemember').checked;
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginSubmitBtn');
+
+      errEl.classList.add('hidden');
+      if (!rawId || rawId.length < 2) {
+        errEl.textContent = 'Please enter a valid User ID (at least 2 letters/numbers).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Opening Vault...';
+      try {
+        const hash = await sha256(`${rawId}::${pwd}`);
+        let loaded = null;
+
+        if (navigator.onLine) {
+          const row = await sbFetchRow(rawId);
+          if (row && row.payload) {
+            if (row.payload.authHash && row.payload.authHash !== hash) {
+              errEl.textContent = 'Incorrect password for this User ID.';
+              errEl.classList.remove('hidden');
+              btn.disabled = false;
+              btn.textContent = 'Sign In / Create Private Vault';
+              return;
+            }
+            loaded = normalizeState(row.payload.data);
+          } else {
+            // Create brand new empty vault in Supabase
+            loaded = getDefaultState();
+            await sbUpsertRow(rawId, { authHash: hash, data: loaded });
+          }
+        } else {
+          const localRaw = localStorage.getItem(DATA_PREFIX + rawId);
+          loaded = localRaw ? normalizeState(JSON.parse(localRaw)) : getDefaultState();
+        }
+
+        currentUserId = rawId;
+        currentUserHash = hash;
+        state = loaded;
+
+        // Remember password ONLY if checkbox checked
+        if (remember) {
+          localStorage.setItem(REMEMBER_KEY, JSON.stringify({ userId: rawId, pwd }));
+        } else {
+          localStorage.removeItem(REMEMBER_KEY);
+        }
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ userId: rawId, hash }));
+
+        enterApp();
+      } catch (err) {
+        // Fallback locally if cloud unreachable
+        currentUserId = rawId;
+        currentUserHash = await sha256(`${rawId}::${pwd}`);
+        const localRaw = localStorage.getItem(DATA_PREFIX + rawId);
+        state = localRaw ? normalizeState(JSON.parse(localRaw)) : getDefaultState();
+        enterApp();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In / Create Private Vault';
+      }
+    }
+
+    function enterApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('headerUserPill').textContent = currentUserId;
+
+      // Auto-archive any past months on the 1st of a new month
+      const didArchive = archivePastMonthsIfNeeded(currentUserId);
+      if (didArchive) saveState();
+
+      updateNotifBadge();
+      updateHeaderStatus();
+      renderApp();
+
+      // Show Admin startup dialog if active
+      if (adminConfig.showDialog && adminConfig.dialogMessage) {
+        setTimeout(() => showAdminStartupPopup(), 350);
+      }
+    }
+
+    function logoutUser() {
+      sessionStorage.removeItem(SESSION_KEY);
+      currentUserId = null;
+      currentUserHash = null;
+      closeModal();
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function showAdminStartupPopup() {
+      showModal(`
+        <div class="space-y-3">
+          <div class="flex items-center gap-2 text-amber-600 font-extrabold text-lg">
+            <span>📢</span>
+            <span>${escapeHtml(adminConfig.dialogTitle || 'Important Notice')}</span>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">${escapeHtml(adminConfig.dialogMessage)}</p>
+          ${Number(adminConfig.reportedDbMb) >= 450 ? `
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+              ⚠️ Database Usage Alert: ${adminConfig.reportedDbMb} MB / 500 MB used. Please download your backup now!
+            </div>
+          ` : ''}
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <button onclick="exportCSV()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">Download CSV</button>
+            <button onclick="exportFullJSON()" class="py-2.5 rounded-xl bg-[#0D5C63] text-white text-xs font-bold hover:bg-[#09474c] transition">Full JSON</button>
+          </div>
+          <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition">
+            Continue to BillVault
+          </button>
+        </div>
+      `);
+    }
+
+    // =========================================================
+    // EMI CALCULATIONS (REDUCING & FLAT INTEREST)
+    // =========================================================
+    function generateInstallments({ totalPrincipal, months, startYearMonth, dueDay, interestRate = 0, interestMode = 'reducing' }) {
+      const m = Math.max(1, Number(months) || 1);
+      const P = Math.max(0, Number(totalPrincipal) || 0);
+      const rMonthly = Math.max(0, Number(interestRate) || 0) / 100 / 12;
+      const basePrincipal = P / m;
+      const list = [];
+      let remainingP = P;
+
+      for (let i = 0; i < m; i++) {
+        const ym = shiftYearMonth(startYearMonth, i);
+        const [yy, mm] = ym.split('-').map(Number);
+        const maxDay = new Date(yy, mm, 0).getDate();
+        const dd = Math.min(Math.max(1, Number(dueDay) || 5), maxDay);
+        const dueDate = `${ym}-${String(dd).padStart(2, '0')}`;
+
+        const interestPart = interestMode === 'flat' ? P * rMonthly : remainingP * rMonthly;
+        const plannedAmt = Math.round(basePrincipal + interestPart);
+        remainingP = Math.max(0, remainingP - basePrincipal);
+
+        list.push({
+          monthIndex: i + 1,
+          yearMonth: ym,
+          dueDate,
+          plannedAmount: plannedAmt,
+          principalPart: Math.round(basePrincipal),
+          interestPart: Math.round(interestPart),
+          paid: false,
+          actualAmount: null,
+          notes: ''
+        });
+      }
+      return list;
+    }
+
+    function getEmiStats(emi) {
+      const inst = emi.installments || [];
+      let paidMonths = 0, pendingMonths = 0, totalPlanned = 0, paidActual = 0, paidPlanned = 0, remainingAmount = 0, overdueCount = 0;
+      let nextDueDate = null;
+
+      inst.forEach(item => {
+        totalPlanned += Number(item.plannedAmount) || 0;
+        if (item.paid) {
+          paidMonths++;
+          paidActual += Number(item.actualAmount ?? item.plannedAmount) || 0;
+          paidPlanned += Number(item.plannedAmount) || 0;
+        } else {
+          pendingMonths++;
+          remainingAmount += Number(item.plannedAmount) || 0;
+          if (!nextDueDate || item.dueDate < nextDueDate) nextDueDate = item.dueDate;
+          if (getDaysUntil(item.dueDate) < 0) overdueCount++;
+        }
+      });
+
+      const pct = inst.length ? Math.round((paidMonths / inst.length) * 100) : 0;
+      const variance = paidActual - paidPlanned;
+      return { totalMonths: inst.length, paidMonths, pendingMonths, totalPlanned, paidActual, remainingAmount, pct, overdueCount, nextDueDate, variance };
     }
 
     function updateNotifBadge() {
@@ -491,141 +895,241 @@
       if (!badge) return;
       let count = 0;
       (state.emis || []).forEach(emi => {
-        (emi.installments || []).forEach(inst => {
-          if (!inst.paid && getDaysUntil(inst.dueDate) <= 7) count++;
+        (emi.installments || []).forEach(ins => {
+          if (!ins.paid) {
+            const d = getDaysUntil(ins.dueDate);
+            if (d <= 5) count++;
+          }
         });
       });
       if (count > 0) {
-        badge.textContent = count > 9 ? '9+' : String(count);
+        badge.textContent = count;
         badge.classList.remove('hidden');
       } else {
         badge.classList.add('hidden');
       }
     }
 
-    // =========================================================================
-    // DATA AGGREGATION & BADGE HELPERS
-    // =========================================================================
-    function getEmiStats(emi) {
-      const list = Array.isArray(emi && emi.installments) ? emi.installments : [];
-      const totalMonths = list.length || Number(emi.months || 0);
-      let paidMonths = 0, paidActual = 0, paidPlanned = 0, remainingAmount = 0, overdueCount = 0;
-      let nextDue = null;
+    // =========================================================
+    // MONTHLY SUMMARY (SEAMLESSLY READS LOCAL ARCHIVE FOR PAST MONTHS)
+    // =========================================================
+    function getExpensesForMonth(ym) {
+      const currentYm = getCurrentYearMonth();
+      let baseExpenses = [];
 
-      list.forEach(inst => {
-        const p = Number(inst.plannedAmount || 0);
-        if (inst.paid) {
-          paidMonths++;
-          paidPlanned += p;
-          paidActual += Number(inst.actualAmount != null ? inst.actualAmount : p);
-        } else {
-          remainingAmount += p;
-          if (!nextDue || inst.dueDate < nextDue.dueDate) nextDue = inst;
-          if (getDaysUntil(inst.dueDate) < 0) overdueCount++;
-        }
-      });
+      if (ym < currentYm && currentUserId) {
+        const arch = readArchive(currentUserId, ym);
+        if (arch && Array.isArray(arch.expenses)) baseExpenses = [...arch.expenses];
+      } else {
+        baseExpenses = (state.expenses || []).filter(e => (e.date || '').slice(0, 7) === ym);
+      }
 
-      return {
-        totalMonths,
-        paidMonths,
-        pendingMonths: totalMonths - paidMonths,
-        paidActual,
-        paidPlanned,
-        remainingAmount,
-        overdueCount,
-        nextDue
-      };
-    }
-
-    function getMonthlySummary(ym) {
-      const items = [];
-      (state.expenses || []).forEach(e => {
-        if ((e.date || '').startsWith(ym)) items.push(Object.assign({}, e));
-      });
+      // Include paid EMI installments for that month
+      const emiEntries = [];
       (state.emis || []).forEach(emi => {
-        (emi.installments || []).forEach(inst => {
-          if (inst.paid && (inst.paidDate || inst.yearMonth || '').startsWith(ym)) {
-            items.push({
-              id: `emi-inst-${emi.id}-${inst.monthIndex}`,
-              title: `${emi.provider} EMI (M${inst.monthIndex})`,
+        (emi.installments || []).forEach(ins => {
+          if (ins.paid && ins.yearMonth === ym) {
+            emiEntries.push({
+              id: `emi_${emi.id}_${ins.monthIndex}`,
+              title: `${emi.provider} (Month ${ins.monthIndex})`,
+              amount: Number(ins.actualAmount ?? ins.plannedAmount) || 0,
+              plannedAmount: Number(ins.plannedAmount) || 0,
               category: 'Slice / Credit Card',
-              amount: Number(inst.actualAmount != null ? inst.actualAmount : inst.plannedAmount),
-              plannedAmount: Number(inst.plannedAmount),
-              date: inst.paidDate || inst.dueDate,
+              date: ins.dueDate,
               method: 'EMI',
-              notes: inst.note || '',
-              isEmi: true,
-              emiId: emi.id
+              notes: ins.notes || '',
+              isEmi: true
             });
           }
         });
       });
 
-      items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      const totalSpent = items.reduce((s, it) => s + Number(it.amount || 0), 0);
+      return [...baseExpenses, ...emiEntries].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
 
-      const catMap = {};
-      items.forEach(it => {
-        const c = it.category || 'Other';
-        if (!catMap[c]) catMap[c] = { category: c, total: 0, count: 0, items: [] };
-        catMap[c].total += Number(it.amount || 0);
-        catMap[c].count++;
-        catMap[c].items.push(it);
+    function getSavingsForMonth(ym) {
+      const currentYm = getCurrentYearMonth();
+      if (ym < currentYm && currentUserId) {
+        const arch = readArchive(currentUserId, ym);
+        return (arch && Array.isArray(arch.savings)) ? arch.savings : [];
+      }
+      return (state.savings || []).filter(s => (s.date || '').slice(0, 7) === ym);
+    }
+
+    function getMonthlySummary(ym) {
+      const items = getExpensesForMonth(ym);
+      const totalSpent = items.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const byCat = {};
+      items.forEach(e => {
+        const c = e.category || 'Other';
+        if (!byCat[c]) byCat[c] = { category: c, total: 0, count: 0, items: [] };
+        byCat[c].total += Number(e.amount) || 0;
+        byCat[c].count++;
+        byCat[c].items.push(e);
       });
+      const categories = Object.values(byCat).sort((a, b) => b.total - a.total);
+      const isArchived = ym < getCurrentYearMonth() && !!readArchive(currentUserId, ym);
+      return { ym, items, totalSpent, categories, isArchived };
+    }
 
-      const categories = Object.values(catMap).sort((a, b) => b.total - a.total);
-      return { totalSpent, items, categories };
+    function getVarianceBadge(amount, planned) {
+      const p = Number(planned);
+      const a = Number(amount);
+      if (!p || isNaN(p) || p <= 0) return '';
+      const diff = a - p;
+      if (diff === 0) return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Exact</span>`;
+      if (diff > 0) return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">+${fmtMoney(diff)} extra</span>`;
+      return `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">-${fmtMoney(Math.abs(diff))} below</span>`;
     }
 
     function getOptionalDetailsBadges(item) {
       if (!item) return '';
       const badges = [];
-      const bikeParts = [];
-      if (item.bikeNumber) bikeParts.push(escapeHtml(item.bikeNumber));
-      if (item.bikeOwner) bikeParts.push(escapeHtml(item.bikeOwner));
-      if (bikeParts.length) badges.push(`<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800">🏍️ ${bikeParts.join(' · ')}</span>`);
-
-      const movieParts = [];
-      if (item.movieName) movieParts.push(escapeHtml(item.movieName));
-      if (item.theatreName) movieParts.push(escapeHtml(item.theatreName));
-      if (item.ticketNotes) movieParts.push(escapeHtml(item.ticketNotes));
-      if (movieParts.length) badges.push(`<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700">🎬 ${movieParts.join(' · ')}</span>`);
-
-      const rechParts = [];
-      if (item.rechargeNumber) rechParts.push(escapeHtml(item.rechargeNumber));
-      if (item.rechargeOwner) rechParts.push(escapeHtml(item.rechargeOwner));
-      if (rechParts.length) badges.push(`<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-700">📱 ${rechParts.join(' · ')}</span>`);
-
-      return badges.length ? `<div class="flex flex-wrap gap-1 mt-1">${badges.join('')}</div>` : '';
+      const bike = [item.bikeNumber, item.bikeOwner].filter(Boolean).map(escapeHtml);
+      if (bike.length) badges.push(`<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">🏍️ ${bike.join(' · ')}</span>`);
+      const movie = [item.movieName, item.theatreName, item.ticketNotes].filter(Boolean).map(escapeHtml);
+      if (movie.length) badges.push(`<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200">🎬 ${movie.join(' · ')}</span>`);
+      const rech = [item.rechargeNumber, item.rechargeOwner].filter(Boolean).map(escapeHtml);
+      if (rech.length) badges.push(`<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">📱 ${rech.join(' · ')}</span>`);
+      return badges.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${badges.join('')}</div>` : '';
     }
 
-    function renderTransactionRow(item) {
-      const meta = CAT_MAP[item.category] || CAT_MAP['Other'];
-      const variance = getVarianceBadge(item.plannedAmount, item.amount);
-      const clickAttr = item.isEmi
-        ? `onclick="openEmiTableModal('${escapeHtml(item.emiId)}')"`
-        : `onclick="openExpenseModal('${escapeHtml(item.id)}')"`;
+    // =========================================================
+    // NAVIGATION & RENDER CONTROLLER
+    // =========================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      hideDonutTooltip();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-      return `<div ${clickAttr} class="card-lift flex items-start justify-between gap-2.5 p-3 rounded-2xl bg-slate-50/90 hover:bg-teal-50/40 border border-slate-100 cursor-pointer">
-        <div class="flex items-start gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0" style="background:${meta.color}18">${meta.icon}</div>
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.title)}</p>
-            <p class="text-[10px] text-slate-400 truncate">${escapeHtml(item.category)} • ${fmtDate(item.date)}</p>
-            ${getOptionalDetailsBadges(item)}
-            ${item.notes ? `<p class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(item.notes)}</p>` : ''}
+    function changeMonth(delta) {
+      selectedYearMonth = shiftYearMonth(selectedYearMonth, delta);
+      selectedDonutCategory = null;
+      renderApp();
+    }
+
+    function renderApp() {
+      const main = document.getElementById('mainContent');
+      if (!main) return;
+      if (activeTab === 'home') main.innerHTML = renderHomeTab();
+      else if (activeTab === 'expenses') main.innerHTML = renderExpensesTab();
+      else if (activeTab === 'emis') main.innerHTML = renderEmisTab();
+      else if (activeTab === 'savings') main.innerHTML = renderSavingsTab();
+      else if (activeTab === 'analytics') main.innerHTML = renderAnalyticsTab();
+    }
+
+    // =========================================================
+    // SHARED DONUT CHART & RICH HOVER TOOLTIP
+    // =========================================================
+    function renderDonutSection(summary) {
+      const r = 56;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+
+      const slices = summary.categories.map(cat => {
+        const pct = summary.totalSpent > 0 ? (cat.total / summary.totalSpent) : 0;
+        const dash = pct * circ;
+        const meta = CAT_MAP[cat.category] || CAT_MAP['Other'];
+        const isSel = selectedDonutCategory === cat.category;
+        const sw = isSel ? 22 : 18;
+        const opacity = selectedDonutCategory && !isSel ? 0.4 : 1;
+        const seg = `
+          <circle class="donut-segment"
+            cx="74" cy="74" r="${r}"
+            stroke="${meta.color}" stroke-width="${sw}"
+            stroke-dasharray="${dash} ${circ}"
+            stroke-dashoffset="${-offset}"
+            style="opacity:${opacity}"
+            onmouseenter="showDonutTooltip(event, '${escapeHtml(cat.category)}', ${cat.total}, ${Math.round(pct * 100)}, ${cat.count})"
+            onmousemove="showDonutTooltip(event, '${escapeHtml(cat.category)}', ${cat.total}, ${Math.round(pct * 100)}, ${cat.count})"
+            onmouseleave="hideDonutTooltip()"
+            onclick="toggleDonutCategory('${escapeHtml(cat.category)}')" />
+        `;
+        offset += dash;
+        return seg;
+      }).join('');
+
+      const activeCatObj = selectedDonutCategory
+        ? summary.categories.find(c => c.category === selectedDonutCategory)
+        : null;
+
+      return `
+        <div class="bv-card p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-[#0f2a2e]">Spending Breakdown</h2>
+              ${summary.isArchived ? `<span class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">📦 Local Archive</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1 bg-slate-100 rounded-xl px-1.5 py-1">
+              <button onclick="changeMonth(-1)" class="w-6 h-6 rounded-lg hover:bg-white text-slate-600 font-bold text-xs">‹</button>
+              <span class="text-[11px] font-bold text-slate-700 px-1 whitespace-nowrap">${fmtMonthShort(selectedYearMonth)}</span>
+              <button onclick="changeMonth(1)" class="w-6 h-6 rounded-lg hover:bg-white text-slate-600 font-bold text-xs">›</button>
+            </div>
           </div>
+
+          ${summary.totalSpent === 0 ? `
+            <div class="py-8 text-center text-xs text-slate-400">
+              No bills logged for ${fmtYearMonthLabel(selectedYearMonth)}.<br/>Tap <b>+</b> to add your first expense.
+            </div>
+          ` : `
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <div class="donut-wrap">
+                <svg class="donut-svg" viewBox="0 0 148 148">
+                  <circle cx="74" cy="74" r="${r}" fill="none" stroke="#e2ecec" stroke-width="18" />
+                  ${slices}
+                </svg>
+                <div class="donut-center">
+                  <span class="text-[9px] uppercase font-bold tracking-wider text-slate-400">${activeCatObj ? escapeHtml(activeCatObj.category.split(' ')[0]) : 'Total Spent'}</span>
+                  <span class="text-base font-extrabold text-[#0f2a2e] mt-0.5">${fmtMoney(activeCatObj ? activeCatObj.total : summary.totalSpent)}</span>
+                </div>
+              </div>
+              <div class="flex-1 w-full space-y-1.5">
+                ${summary.categories.slice(0, 6).map(cat => {
+                  const meta = CAT_MAP[cat.category] || CAT_MAP['Other'];
+                  const pct = Math.round((cat.total / summary.totalSpent) * 100);
+                  const isSel = selectedDonutCategory === cat.category;
+                  return `
+                    <button onclick="toggleDonutCategory('${escapeHtml(cat.category)}')"
+                      class="w-full flex items-center justify-between text-xs px-2 py-1 rounded-lg transition ${isSel ? 'bg-[#e6f3f4] font-bold' : 'hover:bg-slate-50'}">
+                      <span class="flex items-center gap-2 truncate">
+                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${meta.color}"></span>
+                        <span class="truncate text-slate-700">${escapeHtml(cat.category)}</span>
+                      </span>
+                      <span class="whitespace-nowrap ml-2">
+                        <span class="font-bold text-[#0f2a2e]">${fmtMoney(cat.total)}</span>
+                        <span class="text-[10px] text-slate-400 ml-1">${pct}%</span>
+                      </span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-400 text-center mt-3">Hover or tap any slice to inspect its bills</p>
+          `}
+
+          ${activeCatObj ? `
+            <div class="mt-3 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-[#0D5C63]">${escapeHtml(activeCatObj.category)} (${activeCatObj.count})</span>
+                <button onclick="toggleDonutCategory(null)" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800">Show All</button>
+              </div>
+              <div class="space-y-2">${activeCatObj.items.map(renderTransactionRow).join('')}</div>
+            </div>
+          ` : ''}
         </div>
-        <div class="text-right shrink-0 flex flex-col items-end gap-1">
-          <span class="text-xs font-extrabold text-slate-900 tabular-nums">${fmtMoney(item.amount)}</span>
-          ${variance}
-        </div>
-      </div>`;
+      `;
     }
 
-    // =========================================================================
-    // INTERACTIVE DONUT CHART & HOVER TOOLTIP
-    // =========================================================================
+    function toggleDonutCategory(cat) {
+      selectedDonutCategory = (!cat || selectedDonutCategory === cat) ? null : cat;
+      renderApp();
+    }
+
     function showDonutTooltip(evt, cat, total, pct, count) {
       const tip = document.getElementById('donutTooltip');
       if (!tip) return;
@@ -635,34 +1139,32 @@
       const items = catObj ? catObj.items : [];
 
       const previewRows = items.slice(0, 4).map(it => {
-        const sub = it.rechargeNumber ? ` (${escapeHtml(it.rechargeNumber)})` : it.movieName ? ` (${escapeHtml(it.movieName)})` : it.bikeNumber ? ` (${escapeHtml(it.bikeNumber)})` : '';
-        return `<div class="flex items-center justify-between gap-2 text-[10px] text-slate-200 py-0.5">
+        const sub = it.rechargeNumber ? ` (${escapeHtml(it.rechargeNumber)})`
+          : it.movieName ? ` (${escapeHtml(it.movieName)})`
+          : it.bikeNumber ? ` (${escapeHtml(it.bikeNumber)})` : '';
+        return `<div class="flex justify-between text-[10px] gap-2 text-teal-50/90 mt-1">
           <span class="truncate">${escapeHtml(it.title)}${sub}</span>
-          <span class="font-bold tabular-nums shrink-0">${fmtMoney(it.amount)}</span>
+          <span class="font-bold whitespace-nowrap">${fmtMoney(it.amount)}</span>
         </div>`;
       }).join('');
 
-      const extraMore = items.length > 4
-        ? `<div class="text-[9px] text-teal-300 font-semibold mt-1">+ ${items.length - 4} more bill${items.length - 4 > 1 ? 's' : ''} • Tap slice to view all</div>`
-        : `<div class="text-[9px] text-teal-300 font-semibold mt-1">Tap slice to open full list</div>`;
+      const extra = items.length > 4 ? `<div class="text-[9px] text-teal-200 mt-1">+ ${items.length - 4} more bill${items.length - 4 > 1 ? 's' : ''} • Tap slice to view all</div>` : '';
 
       tip.innerHTML = `
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="font-bold text-xs flex items-center gap-1">${meta.icon} ${escapeHtml(cat)}</span>
-          <span class="text-[10px] font-bold bg-white/15 px-1.5 py-0.5 rounded-full">${pct}%</span>
+        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/15">
+          <span class="font-bold text-xs truncate">${meta.icon} ${escapeHtml(cat)}</span>
+          <span class="text-[11px] font-extrabold text-emerald-300">${pct}%</span>
         </div>
-        <div class="flex items-center justify-between text-[11px] font-extrabold text-emerald-300 pb-1.5 mb-1.5 border-b border-white/15">
-          <span>${fmtMoney(total)}</span>
-          <span class="text-slate-300 font-medium">${count} bill${count > 1 ? 's' : ''}</span>
+        <div class="flex items-baseline justify-between mt-1.5">
+          <span class="text-sm font-extrabold">${fmtMoney(total)}</span>
+          <span class="text-[10px] text-teal-200">${count} bill${count > 1 ? 's' : ''}</span>
         </div>
         ${previewRows}
-        ${extraMore}
+        ${extra}
       `;
       tip.classList.remove('hidden');
-      const left = Math.min(window.innerWidth - 250, Math.max(10, evt.clientX + 14));
-      const top = Math.max(10, evt.clientY - 40);
-      tip.style.left = left + 'px';
-      tip.style.top = top + 'px';
+      tip.style.left = Math.min(window.innerWidth - 252, Math.max(10, evt.clientX + 14)) + 'px';
+      tip.style.top = Math.max(10, evt.clientY - 36) + 'px';
     }
 
     function hideDonutTooltip() {
@@ -670,165 +1172,138 @@
       if (tip) tip.classList.add('hidden');
     }
 
-    function toggleDonutCategory(cat) {
-      selectedDonutCat = selectedDonutCat === cat ? null : cat;
-      hideDonutTooltip();
-      renderApp();
-    }
-
-    function changeSelectedMonth(delta) {
-      selectedYearMonth = shiftYearMonth(selectedYearMonth, delta);
-      selectedDonutCat = null;
-      hideDonutTooltip();
-      renderApp();
-    }
-
-    function renderDonutSection(summary) {
-      const total = summary.totalSpent;
-      const r = 52;
-      const circ = 2 * Math.PI * r;
-      let offset = 0;
-
-      const slices = summary.categories.map(c => {
-        const frac = total > 0 ? c.total / total : 0;
-        const pct = total > 0 ? Math.round(frac * 100) : 0;
-        const dash = frac * circ;
-        const meta = CAT_MAP[c.category] || CAT_MAP['Other'];
-        const isSel = selectedDonutCat === c.category;
-        const safeCat = c.category.replace(/'/g, "\\'");
-        const el = `<circle class="donut-segment" cx="70" cy="70" r="${r}" fill="none" stroke="${meta.color}" stroke-width="${isSel ? 22 : 18}" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${-offset}" style="opacity:${!selectedDonutCat || isSel ? 1 : 0.45}" onmousemove="showDonutTooltip(event,'${safeCat}',${c.total},${pct},${c.count})" onmouseleave="hideDonutTooltip()" onclick="toggleDonutCategory('${safeCat}')"/>`;
-        offset += dash;
-        return el;
-      }).join('');
-
-      const legend = summary.categories.slice(0, 6).map(c => {
-        const meta = CAT_MAP[c.category] || CAT_MAP['Other'];
-        const pct = total > 0 ? Math.round((c.total / total) * 100) : 0;
-        const safeCat = c.category.replace(/'/g, "\\'");
-        return `<div onclick="toggleDonutCategory('${safeCat}')" class="flex items-center justify-between gap-2 text-[11px] py-0.5 cursor-pointer rounded-lg px-1 ${selectedDonutCat === c.category ? 'bg-teal-50 font-bold' : 'hover:bg-slate-50'}">
-          <span class="flex items-center gap-1.5 min-w-0 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${meta.color}"></span><span class="truncate text-slate-700">${escapeHtml(c.category)}</span></span>
-          <span class="font-bold text-slate-800 tabular-nums shrink-0">${fmtMoney(c.total)} <span class="text-slate-400 font-medium text-[9px]">${pct}%</span></span>
-        </div>`;
-      }).join('');
-
-      const selObj = selectedDonutCat ? summary.categories.find(c => c.category === selectedDonutCat) : null;
-      const drillHtml = selObj ? `
-        <div class="mt-3 pt-3 border-t border-slate-100 space-y-2 fade-in">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-extrabold text-[#0D5C63]">${escapeHtml(selObj.category)} (${selObj.count})</p>
-            <button onclick="selectedDonutCat=null;renderApp();" class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">Clear</button>
-          </div>
-          <div class="space-y-1.5">${selObj.items.map(renderTransactionRow).join('')}</div>
-        </div>` : '';
-
-      return `<div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <h3 class="text-sm font-extrabold text-slate-800">Spending Breakdown</h3>
-          <div class="flex items-center gap-1 bg-slate-50 px-1.5 py-1 rounded-xl border border-slate-100">
-            <button onclick="changeSelectedMonth(-1)" class="w-6 h-6 rounded-lg hover:bg-white text-slate-600 font-bold text-xs">‹</button>
-            <span class="text-[10px] font-bold text-slate-700 px-1">${fmtMonthShort(selectedYearMonth)}</span>
-            <button onclick="changeSelectedMonth(1)" class="w-6 h-6 rounded-lg hover:bg-white text-slate-600 font-bold text-xs">›</button>
-          </div>
-        </div>
-        <div class="flex items-center gap-4">
-          <div class="donut-wrap">
-            <svg class="donut-svg" viewBox="0 0 140 140">
-              <circle cx="70" cy="70" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="18"/>
-              ${slices}
-            </svg>
-            <div class="donut-center">
-              <span class="text-[9px] font-bold uppercase text-slate-400">${selObj ? 'Selected' : 'Total Spent'}</span>
-              <span class="text-sm font-extrabold text-slate-900 tabular-nums">${fmtMoney(selObj ? selObj.total : total)}</span>
-            </div>
-          </div>
-          <div class="flex-1 min-w-0 space-y-0.5">${legend || '<p class="text-[11px] text-slate-400">No spending yet.</p>'}</div>
-        </div>
-        <p class="text-[10px] text-slate-400 text-center mt-2">Hover or tap any slice to inspect that category's bills</p>
-        ${drillHtml}
-      </div>`;
-    }
-
-    // =========================================================================
+    // =========================================================
     // TAB 1: HOME
-    // =========================================================================
+    // =========================================================
+    function renderTransactionRow(item) {
+      const meta = CAT_MAP[item.category] || CAT_MAP['Other'];
+      return `
+        <div ${item.isEmi ? '' : `onclick="openExpenseModal('${item.id}')"`}
+          class="flex items-start gap-3 p-3 rounded-2xl border border-slate-100 bg-slate-50/60 hover:bg-white hover:shadow-md transition cursor-pointer">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0" style="background:${meta.color}18">
+            ${meta.icon}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#0f2a2e] truncate">${escapeHtml(item.title)}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(item.category)} • ${fmtDate(item.date)} • ${escapeHtml(item.method || 'UPI')}</div>
+              </div>
+              <div class="text-right flex-shrink-0">
+                <div class="text-xs font-extrabold text-[#0f2a2e]">${fmtMoney(item.amount)}</div>
+                <div class="mt-0.5">${getVarianceBadge(item.amount, item.plannedAmount)}</div>
+              </div>
+            </div>
+            ${item.notes ? `<div class="text-[10px] text-slate-500 mt-1 truncate">${escapeHtml(item.notes)}</div>` : ''}
+            ${getOptionalDetailsBadges(item)}
+          </div>
+        </div>
+      `;
+    }
+
     function renderHomeTab() {
       const summary = getMonthlySummary(selectedYearMonth);
       const budget = Number(state.settings.monthlyBudget || 12000);
-      const pct = budget > 0 ? Math.min(100, Math.round((summary.totalSpent / budget) * 100)) : 0;
       const rawPct = budget > 0 ? Math.round((summary.totalSpent / budget) * 100) : 0;
+      const pct = Math.min(100, rawPct);
       const isOver = summary.totalSpent > budget;
       const isWarn = rawPct >= Number(state.settings.warningPct || 80);
-      const barColor = isOver ? 'bg-rose-500' : isWarn ? 'bg-amber-500' : 'bg-[#0D5C63]';
 
-      let activeEmiCount = 0, totalEmiPaid = 0, totalEmiRemaining = 0;
+      let activeEmis = 0, totalEmiPaid = 0, totalEmiPending = 0;
       (state.emis || []).forEach(emi => {
         const st = getEmiStats(emi);
-        if (st.pendingMonths > 0) activeEmiCount++;
+        if (st.pendingMonths > 0) activeEmis++;
         totalEmiPaid += st.paidActual;
-        totalEmiRemaining += st.remainingAmount;
+        totalEmiPending += st.remainingAmount;
       });
 
-      const recentHtml = summary.items.slice(0, 5).map(renderTransactionRow).join('') || `<p class="text-center text-xs text-slate-400 py-4">No expenses logged for ${fmtMonthShort(selectedYearMonth)}.</p>`;
+      const recent = summary.items.slice(0, 5).map(renderTransactionRow).join('');
 
-      return `<div class="space-y-4 fade-in">
-        <!-- Monthly Budget Card -->
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 card-lift">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0D5C63]">${isOver ? '⚠️ Over Monthly Budget' : isWarn ? '⚡ Approaching Budget Limit' : 'Monthly Budget'}</span>
-            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${isOver ? 'bg-rose-50 text-rose-700' : 'bg-teal-50 text-[#0D5C63]'}">${rawPct}%</span>
+      return `
+        <!-- Budget Card -->
+        <div class="bv-card p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold tracking-wider uppercase text-[#0D5C63]">${isOver ? '⚠️ Over Monthly Budget' : isWarn ? '⚡ Approaching Limit' : 'Monthly Budget'}</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isOver ? 'bg-rose-50 text-rose-700' : 'bg-[#e6f3f4] text-[#0D5C63]'}">${rawPct}%</span>
           </div>
-          <div class="flex items-baseline gap-1.5">
-            <span class="text-2xl font-extrabold text-slate-900 tabular-nums">${fmtMoney(summary.totalSpent)}</span>
-            <span class="text-xs text-slate-500 font-medium">of ${fmtMoney(budget)}</span>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-2xl font-extrabold text-[#0f2a2e]">${fmtMoney(summary.totalSpent)}</span>
+            <span class="text-xs text-slate-500">of ${fmtMoney(budget)}</span>
           </div>
           <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden mt-2.5">
-            <div class="h-full rounded-full ${barColor} progress-shimmer" style="width:${pct}%"></div>
+            <div class="h-full rounded-full transition-all duration-300 ${isOver ? 'bg-rose-500' : isWarn ? 'bg-amber-500' : 'progress-shimmer'}" style="width:${pct}%"></div>
           </div>
-          <p class="text-[11px] text-slate-500 mt-2">${isOver ? `Exceeded by <b class="text-rose-600">${fmtMoney(summary.totalSpent - budget)}</b> this month.` : `<b>${fmtMoney(budget - summary.totalSpent)}</b> remaining for ${fmtYearMonthLabel(selectedYearMonth)}.`}</p>
+          <p class="text-[11px] text-slate-500 mt-2">
+            ${isOver ? `Exceeded by <b>${fmtMoney(summary.totalSpent - budget)}</b> in ${fmtYearMonthLabel(selectedYearMonth)}.` : `<b>${fmtMoney(budget - summary.totalSpent)}</b> remaining for ${fmtYearMonthLabel(selectedYearMonth)}.`}
+          </p>
         </div>
 
-        <!-- EMI Overview Card -->
-        <div onclick="switchTab('emis')" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 card-lift cursor-pointer">
+        <!-- EMI Overview Card on Home -->
+        <div onclick="switchTab('emis')" class="bv-card bv-card-hover p-4 cursor-pointer">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-extrabold text-slate-800">💳 EMI Overview</h3>
-            <span class="text-[10px] font-bold text-[#0D5C63]">View All →</span>
+            <span class="text-xs font-extrabold text-[#0f2a2e]">💳 EMI Overview</span>
+            <span class="text-[11px] font-bold text-[#0D5C63]">Manage →</span>
           </div>
           <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="bg-slate-50 rounded-2xl p-2"><p class="text-[9px] text-slate-400 font-bold">ACTIVE</p><p class="text-sm font-extrabold text-slate-800">${activeEmiCount}</p></div>
-            <div class="bg-emerald-50 rounded-2xl p-2"><p class="text-[9px] text-emerald-700 font-bold">EMI PAID</p><p class="text-xs font-extrabold text-emerald-800 tabular-nums">${fmtMoney(totalEmiPaid)}</p></div>
-            <div class="bg-rose-50 rounded-2xl p-2"><p class="text-[9px] text-rose-600 font-bold">PENDING</p><p class="text-xs font-extrabold text-rose-700 tabular-nums">${fmtMoney(totalEmiRemaining)}</p></div>
+            <div class="bg-slate-50 rounded-xl p-2">
+              <div class="text-[10px] text-slate-500">Active</div>
+              <div class="text-sm font-extrabold text-[#0f2a2e]">${activeEmis}</div>
+            </div>
+            <div class="bg-emerald-50 rounded-xl p-2">
+              <div class="text-[10px] text-emerald-700">Paid</div>
+              <div class="text-sm font-extrabold text-emerald-700">${fmtMoney(totalEmiPaid)}</div>
+            </div>
+            <div class="bg-amber-50 rounded-xl p-2">
+              <div class="text-[10px] text-amber-700">Pending</div>
+              <div class="text-sm font-extrabold text-amber-700">${fmtMoney(totalEmiPending)}</div>
+            </div>
           </div>
         </div>
 
-        <!-- Interactive Donut Chart -->
+        <!-- Interactive Donut Breakdown -->
         ${renderDonutSection(summary)}
 
         <!-- Quick Actions -->
         <div class="grid grid-cols-4 gap-2">
-          <button onclick="openExpenseModal()" class="card-lift bg-white rounded-2xl p-2.5 shadow-sm border border-slate-100 flex flex-col items-center gap-1 text-[10px] font-bold text-slate-700"><span class="w-8 h-8 rounded-xl bg-teal-50 text-[#0D5C63] flex items-center justify-center text-base">+</span>Add Bill</button>
-          <button onclick="openEmiModal()" class="card-lift bg-white rounded-2xl p-2.5 shadow-sm border border-slate-100 flex flex-col items-center gap-1 text-[10px] font-bold text-slate-700"><span class="w-8 h-8 rounded-xl bg-fuchsia-50 flex items-center justify-center text-base">💳</span>Add EMI</button>
-          <button onclick="switchTab('savings')" class="card-lift bg-white rounded-2xl p-2.5 shadow-sm border border-slate-100 flex flex-col items-center gap-1 text-[10px] font-bold text-slate-700"><span class="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center text-base">💰</span>Savings</button>
-          <button onclick="switchTab('analytics')" class="card-lift bg-white rounded-2xl p-2.5 shadow-sm border border-slate-100 flex flex-col items-center gap-1 text-[10px] font-bold text-slate-700"><span class="w-8 h-8 rounded-xl bg-sky-50 flex items-center justify-center text-base">📊</span>Analytics</button>
+          <button onclick="openExpenseModal()" class="bv-card bv-card-hover py-3 flex flex-col items-center gap-1 text-[10px] font-bold text-slate-700">
+            <span class="w-9 h-9 rounded-xl bg-[#e6f3f4] text-[#0D5C63] flex items-center justify-center text-lg">+</span>
+            Add Bill
+          </button>
+          <button onclick="openEmiModal()" class="bv-card bv-card-hover py-3 flex flex-col items-center gap-1 text-[10px] font-bold text-slate-700">
+            <span class="w-9 h-9 rounded-xl bg-fuchsia-50 flex items-center justify-center text-base">💳</span>
+            Add EMI
+          </button>
+          <button onclick="switchTab('savings')" class="bv-card bv-card-hover py-3 flex flex-col items-center gap-1 text-[10px] font-bold text-slate-700">
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center text-base">🏦</span>
+            Savings
+          </button>
+          <button onclick="switchTab('analytics')" class="bv-card bv-card-hover py-3 flex flex-col items-center gap-1 text-[10px] font-bold text-slate-700">
+            <span class="w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center text-base">📊</span>
+            Analytics
+          </button>
         </div>
 
         <!-- Recent Transactions -->
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
-          <div class="flex items-center justify-between mb-2.5">
-            <h3 class="text-sm font-extrabold text-slate-800">Recent Transactions</h3>
+        <div class="bv-card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-extrabold text-[#0f2a2e]">Recent Transactions</h2>
             <button onclick="switchTab('expenses')" class="text-xs font-bold text-[#0D5C63]">View All</button>
           </div>
-          <div class="space-y-2">${recentHtml}</div>
+          <div class="space-y-2">
+            ${recent || `<div class="text-center text-xs text-slate-400 py-5">No expenses logged for ${fmtMonthShort(selectedYearMonth)}.</div>`}
+          </div>
         </div>
-      </div>`;
+      `;
     }
 
-    // =========================================================================
+    // =========================================================
     // TAB 2: EXPENSES
-    // =========================================================================
+    // =========================================================
     function renderExpensesTab() {
-      const q = (expenseSearch || '').trim().toLowerCase();
-      let list = (state.expenses || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const summary = getMonthlySummary(selectedYearMonth);
+      let list = summary.items;
       if (expenseFilterCat !== 'All') list = list.filter(e => e.category === expenseFilterCat);
+      const q = expenseSearchQuery.trim().toLowerCase();
       if (q) {
         list = list.filter(e =>
           (e.title || '').toLowerCase().includes(q) ||
@@ -843,834 +1318,895 @@
         );
       }
 
-      const chips = ['All', ...CATEGORIES.map(c => c.name)].map(c => {
-        const active = expenseFilterCat === c;
-        return `<button onclick="expenseFilterCat='${c.replace(/'/g, "\\'")}';renderApp();" class="shrink-0 px-3 py-1 rounded-full text-[10px] font-bold transition ${active ? 'bg-[#0D5C63] text-white' : 'bg-white border border-slate-200 text-slate-600'}">${escapeHtml(c)}</button>`;
-      }).join('');
-
-      return `<div class="space-y-3 fade-in">
-        <div class="flex items-center gap-2">
-          <input type="text" value="${escapeHtml(expenseSearch)}" oninput="expenseSearch=this.value;renderApp();" placeholder="Search bills, bike no, movie, recharge..." class="flex-1 px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs shadow-sm focus:outline-none focus:border-[#0D5C63]" />
-          <button onclick="openExpenseModal()" class="px-3.5 py-2.5 rounded-2xl bg-[#0D5C63] text-white text-xs font-bold shadow-sm">+ Add</button>
-        </div>
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">${chips}</div>
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2">
-          <p class="text-[11px] font-bold text-slate-400">Showing ${list.length} expense${list.length !== 1 ? 's' : ''}</p>
-          ${list.map(renderTransactionRow).join('') || `<p class="text-center text-xs text-slate-400 py-8">No matching expenses found.</p>`}
-        </div>
-      </div>`;
-    }
-
-    // =========================================================================
-    // TAB 3: EMIs (Compact Label Cards — Tap to Open Table)
-    // =========================================================================
-    function renderEmisTab() {
-      const emis = state.emis || [];
-      let activeCount = 0, totalPaid = 0, totalRemaining = 0;
-      const cards = emis.map(emi => {
-        const st = getEmiStats(emi);
-        if (st.pendingMonths > 0) activeCount++;
-        totalPaid += st.paidActual;
-        totalRemaining += st.remainingAmount;
-        const pct = st.totalMonths > 0 ? Math.round((st.paidMonths / st.totalMonths) * 100) : 0;
-        const isDone = st.pendingMonths === 0;
-        const rateBadge = Number(emi.interestRate || 0) > 0
-          ? `<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">${emi.interestRate}% • ${emi.interestMode === 'flat' ? 'Flat (Full)' : 'Reducing'}</span>`
-          : '';
-
-        return `<div onclick="openEmiTableModal('${escapeHtml(emi.id)}')" class="emi-label-card card-lift bg-white rounded-3xl p-4 pl-5 shadow-sm border border-slate-100 cursor-pointer">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <h4 class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(emi.provider)}</h4>
-                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-teal-50 text-[#0D5C63]'}">${isDone ? 'Completed' : `${st.paidMonths}/${st.totalMonths} Paid`}</span>
-                ${rateBadge}
-              </div>
-              <p class="text-[11px] text-slate-500 mt-0.5">${fmtMoney(emi.monthlyAmount)}/mo • ${st.nextDue ? `Next due ${fmtDate(st.nextDue.dueDate)}` : 'All paid'}</p>
-            </div>
-            <span class="shrink-0 px-2.5 py-1 rounded-full bg-teal-50 text-[#0D5C63] text-[10px] font-bold">View Table →</span>
-          </div>
-          <div class="flex items-center justify-between text-[10px] font-bold mt-3 mb-1">
-            <span class="text-emerald-700">Paid: ${fmtMoney(st.paidActual)}</span>
-            <span class="text-rose-600">Left: ${fmtMoney(st.remainingAmount)}</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-            <div class="h-full rounded-full ${isDone ? 'bg-emerald-500' : 'bg-[#0D5C63]'} progress-shimmer" style="width:${pct}%"></div>
-          </div>
-        </div>`;
-      }).join('');
-
-      return `<div class="space-y-4 fade-in">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-extrabold text-slate-900">Your EMI Plans (${activeCount} Active)</h2>
-          <button onclick="openEmiModal()" class="px-3.5 py-2 rounded-2xl bg-[#0D5C63] text-white text-xs font-bold shadow-sm">+ Add EMI</button>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="bg-emerald-50 rounded-2xl p-3 border border-emerald-100"><p class="text-[9px] font-bold text-emerald-700">TOTAL PAID</p><p class="text-base font-extrabold text-emerald-900 tabular-nums">${fmtMoney(totalPaid)}</p></div>
-          <div class="bg-rose-50 rounded-2xl p-3 border border-rose-100"><p class="text-[9px] font-bold text-rose-600">REMAINING</p><p class="text-base font-extrabold text-rose-800 tabular-nums">${fmtMoney(totalRemaining)}</p></div>
-        </div>
-        <div class="space-y-3">${cards || `<div class="bg-white rounded-3xl p-8 text-center text-xs text-slate-400 border border-slate-100">No EMI plans yet. Tap "+ Add EMI" to schedule one automatically.</div>`}</div>
-      </div>`;
-    }
-
-    // =========================================================================
-    // TAB 4: SAVINGS
-    // =========================================================================
-    function renderSavingsTab() {
-      const savings = state.savings || [];
-      const totalSaved = savings.reduce((s, x) => s + Number(x.amount || 0), 0);
-      const summary = getMonthlySummary(selectedYearMonth);
-      const budget = Number(state.settings.monthlyBudget || 12000);
-      const budgetLeft = Math.max(0, budget - summary.totalSpent);
-
-      const rows = savings.map(s => `
-        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(s.title)}</p>
-            <p class="text-[10px] text-slate-400">${fmtDate(s.date)}${s.notes ? ` • ${escapeHtml(s.notes)}` : ''}</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs font-extrabold text-emerald-700 tabular-nums">+${fmtMoney(s.amount)}</span>
-            <button onclick="deleteSaving('${escapeHtml(s.id)}')" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
-          </div>
-        </div>
-      `).join('');
-
-      return `<div class="space-y-4 fade-in">
-        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-3xl p-4 shadow-md">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-100">Total Saved</p>
-          <p class="text-3xl font-extrabold tabular-nums mt-0.5">${fmtMoney(totalSaved)}</p>
-          <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-white/20 text-xs">
-            <div><p class="text-[9px] text-emerald-100">Budget Left</p><p class="font-extrabold tabular-nums">${fmtMoney(budgetLeft)}</p></div>
-            <div><p class="text-[9px] text-emerald-100">Combined Potential</p><p class="font-extrabold tabular-nums">${fmtMoney(totalSaved + budgetLeft)}</p></div>
-          </div>
-        </div>
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+      return `
+        <div class="bv-card p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-800">Savings Deposits (${savings.length})</h3>
-            <button onclick="openSavingModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">+ Add Saving</button>
-          </div>
-          <div class="space-y-2">${rows || `<p class="text-center text-xs text-slate-400 py-6">No savings added yet.</p>`}</div>
-        </div>
-      </div>`;
-    }
-
-    function openSavingModal() {
-      showModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-extrabold text-slate-900">Add Savings Deposit</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm">✕</button>
-        </div>
-        <div class="space-y-3">
-          <input id="savTitle" type="text" placeholder="Goal / Title (e.g. Emergency Fund)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
-          <div class="grid grid-cols-2 gap-2">
-            <input id="savAmount" type="number" inputmode="decimal" placeholder="Amount" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
-            <input id="savDate" type="date" value="${toIsoDate(new Date())}" class="px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
-          </div>
-          <input id="savNotes" type="text" placeholder="Optional note" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-          <button onclick="saveSaving()" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-md">Save Deposit</button>
-        </div>
-      `);
-    }
-
-    function saveSaving() {
-      const title = document.getElementById('savTitle').value.trim();
-      const amount = Number(document.getElementById('savAmount').value);
-      const date = document.getElementById('savDate').value || toIsoDate(new Date());
-      const notes = document.getElementById('savNotes').value.trim();
-      if (!title || isNaN(amount) || amount <= 0) { showToast('Enter a valid title and amount.'); return; }
-      if (!Array.isArray(state.savings)) state.savings = [];
-      state.savings.unshift({ id: `sav-${Date.now()}`, title, amount, date, notes });
-      saveState();
-      closeModal();
-      renderApp();
-      showToast('Saving deposit added!');
-    }
-
-    function deleteSaving(id) {
-      state.savings = (state.savings || []).filter(s => s.id !== id);
-      saveState();
-      renderApp();
-      showToast('Saving removed.');
-    }
-
-    // =========================================================================
-    // TAB 5: ANALYTICS (Overview + My Salary Sub-Tab)
-    // =========================================================================
-    function setAnalyticsSubTab(sub) {
-      analyticsSubTab = sub;
-      hideDonutTooltip();
-      renderApp();
-    }
-
-    function updateMonthlySalary(val) {
-      state.settings.monthlySalary = Math.max(0, Number(val || 0));
-      saveState();
-      renderApp();
-    }
-
-    function renderSalarySubTab(summary) {
-      const salary = Number(state.settings.monthlySalary || 0);
-      const list = Array.isArray(state.salaryAllocations) ? state.salaryAllocations : [];
-      const totalAllocated = list.reduce((s, item) => s + Number(item.amount || 0), 0);
-      const unallocated = salary - totalAllocated;
-      const pct = salary > 0 ? Math.min(100, Math.round((totalAllocated / salary) * 100)) : 0;
-      const isOver = totalAllocated > salary;
-      const remainingAfterBills = salary - totalAllocated - summary.totalSpent;
-
-      const catBadgeColors = {
-        Family: 'bg-amber-50 text-amber-700',
-        Savings: 'bg-emerald-50 text-emerald-700',
-        Bills: 'bg-sky-50 text-sky-700',
-        Investment: 'bg-violet-50 text-violet-700',
-        Other: 'bg-slate-100 text-slate-600'
-      };
-
-      const rows = list.map(item => `
-        <div onclick="openSalaryAllocModal('${escapeHtml(item.id)}')" class="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-slate-50 hover:bg-teal-50/50 border border-slate-100 cursor-pointer transition">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.title)}</p>
-              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md ${catBadgeColors[item.category] || catBadgeColors.Other}">${escapeHtml(item.category || 'Other')}</span>
-            </div>
-            ${item.notes ? `<p class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(item.notes)}</p>` : ''}
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs font-extrabold text-slate-900 tabular-nums">${fmtMoney(item.amount)}</span>
-            <button onclick="event.stopPropagation();deleteSalaryAlloc('${escapeHtml(item.id)}')" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100 transition" title="Delete">✕</button>
-          </div>
-        </div>
-      `).join('');
-
-      return `<div class="space-y-4 fade-in">
-        <!-- Monthly Salary Input Card -->
-        <div class="bg-gradient-to-br from-[#0D5C63] to-teal-800 text-white rounded-3xl p-4 shadow-md">
-          <div class="flex items-center justify-between gap-2">
             <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-teal-100">Monthly Salary (${fmtMonthShort(selectedYearMonth)})</p>
-              <p class="text-2xl font-extrabold tabular-nums mt-0.5">${fmtMoney(salary)}</p>
+              <h2 class="text-base font-extrabold text-[#0f2a2e]">Expenses</h2>
+              <p class="text-[11px] text-slate-500">${fmtYearMonthLabel(selectedYearMonth)} ${summary.isArchived ? '• 📦 Archived Locally' : ''}</p>
             </div>
-            <div class="w-32">
-              <label class="block text-[9px] text-teal-100 font-semibold mb-0.5">Edit Salary</label>
-              <input type="number" inputmode="decimal" value="${salary}" onchange="updateMonthlySalary(this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs font-bold tabular-nums focus:outline-none focus:bg-white/25" />
+            <div class="flex items-center gap-1 bg-slate-100 rounded-xl px-1.5 py-1">
+              <button onclick="changeMonth(-1)" class="w-6 h-6 rounded-lg hover:bg-white text-xs font-bold">‹</button>
+              <span class="text-[11px] font-bold px-1">${fmtMonthShort(selectedYearMonth)}</span>
+              <button onclick="changeMonth(1)" class="w-6 h-6 rounded-lg hover:bg-white text-xs font-bold">›</button>
             </div>
           </div>
-          <div class="w-full h-2 rounded-full bg-white/20 overflow-hidden mt-3">
-            <div class="h-full rounded-full ${isOver ? 'bg-rose-400' : 'bg-emerald-300'} progress-shimmer" style="width:${pct}%"></div>
-          </div>
-          <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-white/15 text-center">
-            <div>
-              <p class="text-[9px] text-teal-100">Allocated</p>
-              <p class="text-xs font-extrabold tabular-nums">${fmtMoney(totalAllocated)}</p>
-            </div>
-            <div>
-              <p class="text-[9px] text-teal-100">Unallocated</p>
-              <p class="text-xs font-extrabold tabular-nums ${unallocated < 0 ? 'text-rose-200' : 'text-emerald-200'}">${fmtMoney(unallocated)}</p>
-            </div>
-            <div>
-              <p class="text-[9px] text-teal-100">After Bills</p>
-              <p class="text-xs font-extrabold tabular-nums ${remainingAfterBills < 0 ? 'text-rose-200' : 'text-amber-200'}">${fmtMoney(remainingAfterBills)}</p>
-            </div>
+
+          <input id="expenseSearchInput" type="text" value="${escapeHtml(expenseSearchQuery)}"
+            oninput="expenseSearchQuery = this.value; renderExpensesListOnly();"
+            placeholder="Search bill, bike no, movie, mobile no..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0D5C63]" />
+
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${['All', ...CATEGORIES.map(c => c.name)].map(c => `
+              <button onclick="expenseFilterCat='${escapeHtml(c)}'; renderApp();"
+                class="px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition ${expenseFilterCat === c ? 'bg-[#0D5C63] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                ${escapeHtml(c)}
+              </button>
+            `).join('')}
           </div>
         </div>
 
-        <!-- Salary Breakdown List -->
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-800">Salary Plan (${list.length})</h3>
-            <button onclick="openSalaryAllocModal()" class="px-3 py-1.5 rounded-xl bg-[#0D5C63] text-white text-[11px] font-bold shadow-sm hover:bg-[#09474d] transition">+ Add Item</button>
-          </div>
-          <div class="space-y-2">
-            ${rows || `<p class="text-center text-xs text-slate-400 py-6">No salary items yet. Add items like "Give to Dad", "Savings", or "Rent".</p>`}
-          </div>
-        </div>
-      </div>`;
-    }
-
-    function openSalaryAllocModal(editId) {
-      const existing = editId ? (state.salaryAllocations || []).find(s => s.id === editId) : null;
-      const quickChips = ['Give to Dad', 'Give to Mom', 'Personal Savings', 'Emergency Fund', 'Room Rent', 'Bike EMI', 'Investments'];
-      const chipsHtml = quickChips.map(lbl => `<button type="button" onclick="document.getElementById('salTitle').value='${lbl}'" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 hover:bg-teal-100 text-slate-700 transition">${lbl}</button>`).join('');
-      const cats = ['Family', 'Savings', 'Bills', 'Investment', 'Other'];
-      const catOpts = cats.map(c => `<option value="${c}" ${existing && existing.category === c ? 'selected' : ''}>${c}</option>`).join('');
-
-      showModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-extrabold text-slate-900">${existing ? 'Edit Salary Item' : 'Add Salary Allocation'}</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm">✕</button>
-        </div>
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">${chipsHtml}</div>
-        <div class="space-y-3">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Item / Purpose</label>
-            <input id="salTitle" type="text" value="${existing ? escapeHtml(existing.title) : ''}" placeholder="e.g. Give to Dad, Savings" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Amount</label>
-              <input id="salAmount" type="number" inputmode="decimal" value="${existing ? existing.amount : ''}" placeholder="10000" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold tabular-nums" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Type</label>
-              <select id="salCategory" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white">${catOpts}</select>
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Note (Optional)</label>
-            <input id="salNotes" type="text" value="${existing ? escapeHtml(existing.notes || '') : ''}" placeholder="e.g. Transfer on 1st of every month" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
-          </div>
-          <div class="flex gap-2 pt-1">
-            ${existing ? `<button onclick="deleteSalaryAlloc('${escapeHtml(existing.id)}');closeModal();" class="px-4 py-2.5 rounded-2xl bg-rose-50 text-rose-600 font-bold text-xs">Delete</button>` : ''}
-            <button onclick="saveSalaryAlloc('${existing ? escapeHtml(existing.id) : ''}')" class="flex-1 py-2.5 rounded-2xl bg-[#0D5C63] text-white font-bold text-xs shadow-md hover:bg-[#09474d] transition">${existing ? 'Update Item' : 'Save Item'}</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function saveSalaryAlloc(editId) {
-      const title = document.getElementById('salTitle').value.trim();
-      const amount = Number(document.getElementById('salAmount').value);
-      const category = document.getElementById('salCategory').value;
-      const notes = document.getElementById('salNotes').value.trim();
-      if (!title || isNaN(amount) || amount <= 0) {
-        showToast('Enter a valid item name and amount.');
-        return;
-      }
-      if (!Array.isArray(state.salaryAllocations)) state.salaryAllocations = [];
-      const payload = { id: editId || `sal-${Date.now()}`, title, amount, category, notes };
-      if (editId) {
-        const idx = state.salaryAllocations.findIndex(s => s.id === editId);
-        if (idx >= 0) state.salaryAllocations[idx] = payload;
-      } else {
-        state.salaryAllocations.push(payload);
-      }
-      saveState();
-      closeModal();
-      renderApp();
-      showToast(editId ? 'Salary item updated!' : 'Salary item added!');
-    }
-
-    function deleteSalaryAlloc(id) {
-      state.salaryAllocations = (state.salaryAllocations || []).filter(s => s.id !== id);
-      saveState();
-      renderApp();
-      showToast('Salary item removed.');
-    }
-
-    function renderAnalyticsTab() {
-      const summary = getMonthlySummary(selectedYearMonth);
-      const budget = Number(state.settings.monthlyBudget || 12000);
-      const [y, m] = selectedYearMonth.split('-').map(Number);
-      const daysInMonth = new Date(y, m, 0).getDate();
-      const dayTotals = {};
-      summary.items.forEach(it => {
-        const d = Number((it.date || '').split('-')[2]);
-        if (d) dayTotals[d] = (dayTotals[d] || 0) + Number(it.amount || 0);
-      });
-
-      let calCells = '';
-      for (let d = 1; d <= daysInMonth; d++) {
-        const amt = dayTotals[d] || 0;
-        const cls = amt === 0 ? 'bg-slate-50 text-slate-400' : amt >= 1500 ? 'bg-rose-500 text-white font-bold' : amt >= 500 ? 'bg-amber-400 text-slate-900 font-bold' : 'bg-emerald-500 text-white font-bold';
-        calCells += `<div class="h-8 rounded-lg flex items-center justify-center text-[10px] ${cls}" title="${d}: ${fmtMoney(amt)}">${d}</div>`;
-      }
-
-      const switcher = `
-        <div class="bg-slate-200/70 p-1 rounded-2xl flex gap-1">
-          <button onclick="setAnalyticsSubTab('overview')" class="flex-1 py-2 rounded-xl text-xs font-bold transition ${analyticsSubTab === 'overview' ? 'bg-white text-[#0D5C63] shadow-sm' : 'text-slate-600 hover:text-slate-900'}">📊 Overview</button>
-          <button onclick="setAnalyticsSubTab('salary')" class="flex-1 py-2 rounded-xl text-xs font-bold transition ${analyticsSubTab === 'salary' ? 'bg-white text-[#0D5C63] shadow-sm' : 'text-slate-600 hover:text-slate-900'}">💼 My Salary</button>
+        <div id="expensesListWrap" class="space-y-2">
+          ${list.map(renderTransactionRow).join('') || `<div class="bv-card p-6 text-center text-xs text-slate-400">No matching bills found.</div>`}
         </div>
       `;
-
-      if (analyticsSubTab === 'salary') {
-        return `<div class="space-y-4 fade-in">${switcher}${renderSalarySubTab(summary)}</div>`;
-      }
-
-      return `<div class="space-y-4 fade-in">
-        ${switcher}
-        ${renderDonutSection(summary)}
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
-          <h3 class="text-sm font-extrabold text-slate-800 mb-2">Daily Spending Heatmap (${fmtMonthShort(selectedYearMonth)})</h3>
-          <div class="grid grid-cols-7 gap-1">${calCells}</div>
-        </div>
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
-          <div class="flex items-center justify-between mb-1">
-            <h3 class="text-sm font-extrabold text-slate-800">Monthly Budget Limit</h3>
-            <span class="text-sm font-extrabold text-[#0D5C63] tabular-nums">${fmtMoney(budget)}</span>
-          </div>
-          <input type="range" min="2000" max="100000" step="500" value="${budget}" oninput="state.settings.monthlyBudget=Number(this.value);saveState();renderApp();" class="w-full" />
-        </div>
-      </div>`;
     }
 
-    // =========================================================================
-    // MODALS: EXPENSE (Context-Aware Optional Fields), EMI, SETTINGS
-    // =========================================================================
+    function renderExpensesListOnly() {
+      const wrap = document.getElementById('expensesListWrap');
+      if (!wrap) return;
+      const summary = getMonthlySummary(selectedYearMonth);
+      let list = summary.items;
+      if (expenseFilterCat !== 'All') list = list.filter(e => e.category === expenseFilterCat);
+      const q = expenseSearchQuery.trim().toLowerCase();
+      if (q) {
+        list = list.filter(e =>
+          (e.title || '').toLowerCase().includes(q) ||
+          (e.category || '').toLowerCase().includes(q) ||
+          (e.notes || '').toLowerCase().includes(q) ||
+          (e.bikeNumber || '').toLowerCase().includes(q) ||
+          (e.movieName || '').toLowerCase().includes(q) ||
+          (e.rechargeNumber || '').toLowerCase().includes(q) ||
+          (e.rechargeOwner || '').toLowerCase().includes(q)
+        );
+      }
+      wrap.innerHTML = list.map(renderTransactionRow).join('') || `<div class="bv-card p-6 text-center text-xs text-slate-400">No matching bills found.</div>`;
+    }
+
+    // =========================================================
+    // TAB 3: EMIs (COMPACT LABEL CARDS -> TAP TO OPEN TABLE)
+    // =========================================================
+    function renderEmisTab() {
+      let activeCount = 0, monthlySum = 0, remainingSum = 0, paidSum = 0;
+      (state.emis || []).forEach(emi => {
+        const st = getEmiStats(emi);
+        if (st.pendingMonths > 0) {
+          activeCount++;
+          monthlySum += Number(emi.monthlyAmount) || 0;
+        }
+        remainingSum += st.remainingAmount;
+        paidSum += st.paidActual;
+      });
+
+      const cards = (state.emis || []).map(emi => {
+        const st = getEmiStats(emi);
+        const rateBadge = Number(emi.interestRate) > 0
+          ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${emi.interestRate}% ${emi.interestMode === 'flat' ? 'Flat' : 'Reducing'}</span>`
+          : '';
+        return `
+          <div onclick="openEmiTableModal('${emi.id}')" class="bv-card emi-label-card p-4 pl-5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h3 class="text-sm font-extrabold text-[#0f2a2e] truncate">${escapeHtml(emi.provider)}</h3>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${st.pendingMonths === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-[#e6f3f4] text-[#0D5C63]'}">
+                    ${st.pendingMonths === 0 ? 'Completed' : `${st.paidMonths}/${st.totalMonths} Paid`}
+                  </span>
+                  ${rateBadge}
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">
+                  Planned: <b>${fmtMoney(emi.monthlyAmount)}/mo</b> • ${st.nextDueDate ? `Next due: <b>${fmtDate(st.nextDueDate)}</b>` : 'All paid!'}
+                </p>
+              </div>
+              <span class="view-table-pill text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-[#0D5C63] transition whitespace-nowrap">
+                View Table →
+              </span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden mt-3">
+              <div class="h-full rounded-full ${st.pendingMonths === 0 ? 'bg-emerald-500' : 'progress-shimmer'}" style="width:${st.pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 mt-1.5">
+              <span>Paid: <b>${fmtMoney(st.paidActual)}</b></span>
+              <span>Remaining: <b class="text-amber-700">${fmtMoney(st.remainingAmount)}</b></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-[#0f2a2e]">EMI Plans</h2>
+          <button onclick="openEmiModal()" class="px-3.5 py-2 rounded-xl bg-[#0D5C63] text-white text-xs font-bold shadow hover:bg-[#09474c] transition">+ Add EMI</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bv-card p-3">
+            <div class="text-[10px] text-slate-500">Active EMIs</div>
+            <div class="text-lg font-extrabold text-[#0f2a2e]">${activeCount}</div>
+          </div>
+          <div class="bv-card p-3">
+            <div class="text-[10px] text-slate-500">Monthly Total</div>
+            <div class="text-lg font-extrabold text-[#0D5C63]">${fmtMoney(monthlySum)}</div>
+          </div>
+          <div class="bv-card p-3">
+            <div class="text-[10px] text-slate-500">Total Paid</div>
+            <div class="text-lg font-extrabold text-emerald-700">${fmtMoney(paidSum)}</div>
+          </div>
+          <div class="bv-card p-3">
+            <div class="text-[10px] text-slate-500">Remaining Balance</div>
+            <div class="text-lg font-extrabold text-amber-700">${fmtMoney(remainingSum)}</div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          ${cards || `<div class="bv-card p-8 text-center text-xs text-slate-400">No EMI plans yet. Tap <b>+ Add EMI</b> to create one (e.g. Slice, 3 months, ₹2,000).</div>`}
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // TAB 4: SAVINGS
+    // =========================================================
+    function renderSavingsTab() {
+      const monthSav = getSavingsForMonth(selectedYearMonth);
+      const totalMonthSav = monthSav.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const totalAllSav = (state.savings || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const summary = getMonthlySummary(selectedYearMonth);
+      const budgetLeft = Math.max(0, Number(state.settings.monthlyBudget || 0) - summary.totalSpent);
+
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-[#0f2a2e]">Savings</h2>
+            <p class="text-[11px] text-slate-500">${fmtYearMonthLabel(selectedYearMonth)}</p>
+          </div>
+          <button onclick="openSavingsModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow hover:bg-emerald-700 transition">+ Add Saving</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bv-card p-3">
+            <div class="text-[10px] text-slate-500">This Month</div>
+            <div class="text-sm font-extrabold text-emerald-700">${fmtMoney(totalMonthSav)}</div>
+          </div>
+          <div class="bv-card p-3">
+            <div class="text-[10px] text-slate-500">Budget Left</div>
+            <div class="text-sm font-extrabold text-[#0D5C63]">${fmtMoney(budgetLeft)}</div>
+          </div>
+          <div class="bv-card p-3">
+            <div class="text-[10px] text-slate-500">All Active</div>
+            <div class="text-sm font-extrabold text-[#0f2a2e]">${fmtMoney(totalAllSav)}</div>
+          </div>
+        </div>
+
+        <div class="bv-card p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold text-[#0f2a2e]">Saved Entries</h3>
+          ${monthSav.length ? monthSav.map(s => `
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+              <div>
+                <div class="text-xs font-bold text-[#0f2a2e]">${escapeHtml(s.title)}</div>
+                <div class="text-[10px] text-slate-500">${fmtDate(s.date)}${s.notes ? ` • ${escapeHtml(s.notes)}` : ''}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-emerald-700">+${fmtMoney(s.amount)}</span>
+                <button onclick="deleteSaving('${s.id}')" class="text-[10px] text-rose-500 font-bold px-1.5">✕</button>
+              </div>
+            </div>
+          `).join('') : `<div class="text-center text-xs text-slate-400 py-6">No savings deposits logged for this month yet.</div>`}
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // TAB 5: ANALYTICS (OVERVIEW + MY SALARY)
+    // =========================================================
+    function renderAnalyticsTab() {
+      return `
+        <div class="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+          <button onclick="analyticsSubTab='overview'; renderApp();"
+            class="flex-1 py-2 rounded-xl text-xs font-bold transition ${analyticsSubTab === 'overview' ? 'bg-[#0D5C63] text-white shadow' : 'text-slate-600 hover:bg-slate-50'}">
+            📊 Overview
+          </button>
+          <button onclick="analyticsSubTab='salary'; renderApp();"
+            class="flex-1 py-2 rounded-xl text-xs font-bold transition ${analyticsSubTab === 'salary' ? 'bg-[#0D5C63] text-white shadow' : 'text-slate-600 hover:bg-slate-50'}">
+            💼 My Salary
+          </button>
+        </div>
+        ${analyticsSubTab === 'overview' ? renderAnalyticsOverview() : renderSalarySubTab()}
+      `;
+    }
+
+    function renderAnalyticsOverview() {
+      const summary = getMonthlySummary(selectedYearMonth);
+      const budget = Number(state.settings.monthlyBudget || 12000);
+      const months6 = [-5, -4, -3, -2, -1, 0].map(d => shiftYearMonth(selectedYearMonth, d));
+      const bars = months6.map(ym => ({ ym, total: getMonthlySummary(ym).totalSpent }));
+      const maxVal = Math.max(budget, ...bars.map(b => b.total), 100);
+
+      return `
+        <!-- 6-Month Spending Trend -->
+        <div class="bv-card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-extrabold text-[#0f2a2e]">6-Month Spending Trend</h2>
+            <span class="text-[10px] font-semibold text-slate-400">Tap bar to inspect</span>
+          </div>
+          <div class="flex items-end justify-between gap-2 h-36 pt-4">
+            ${bars.map(b => {
+              const hPct = Math.max(6, Math.round((b.total / maxVal) * 100));
+              const over = b.total > budget;
+              const isCur = b.ym === selectedYearMonth;
+              return `
+                <button onclick="selectedYearMonth='${b.ym}'; selectedDonutCategory=null; renderApp();" class="flex-1 flex flex-col items-center gap-1 h-full justify-end group">
+                  <span class="text-[9px] font-bold text-slate-500">${b.total > 0 ? Math.round(b.total / 1000 * 10) / 10 + 'k' : '0'}</span>
+                  <div class="w-full rounded-t-xl transition-all ${over ? 'bg-rose-500' : isCur ? 'bg-[#0D5C63]' : 'bg-teal-200 group-hover:bg-[#0D5C63]/70'}" style="height:${hPct}%"></div>
+                  <span class="text-[10px] font-semibold ${isCur ? 'text-[#0D5C63]' : 'text-slate-400'}">${b.ym.slice(5)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        ${renderDonutSection(summary)}
+
+        <div class="bv-card p-4">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-[#0f2a2e]">Monthly Budget Limit</span>
+            <span id="budgetSliderLabel" class="text-xs font-extrabold text-[#0D5C63]">${fmtMoney(budget)}</span>
+          </div>
+          <input type="range" min="1000" max="100000" step="500" value="${budget}"
+            oninput="document.getElementById('budgetSliderLabel').textContent = (state.settings.currency||'₹') + Number(this.value).toLocaleString('en-IN')"
+            onchange="state.settings.monthlyBudget = Number(this.value); saveState(); renderApp();"
+            class="w-full" />
+        </div>
+      `;
+    }
+
+    function renderSalarySubTab() {
+      const salary = Number(state.settings.monthlySalary || 0);
+      const allocs = state.salaryAllocations || [];
+      const totalAlloc = allocs.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+      const unalloc = salary - totalAlloc;
+      const monthSpent = getMonthlySummary(selectedYearMonth).totalSpent;
+      const afterBills = salary - totalAlloc - monthSpent;
+
+      return `
+        <div class="bv-card p-4 space-y-3">
+          <label class="block text-xs font-extrabold text-[#0f2a2e]">Monthly Salary</label>
+          <div class="flex gap-2">
+            <input id="salaryInput" type="number" value="${salary || ''}" placeholder="Enter monthly salary"
+              class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#0D5C63]" />
+            <button onclick="state.settings.monthlySalary = Number(document.getElementById('salaryInput').value)||0; saveState(); renderApp(); showToast('Salary updated');"
+              class="px-4 py-2.5 rounded-xl bg-[#0D5C63] text-white text-xs font-bold">Save</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center pt-1">
+            <div class="bg-slate-50 rounded-xl p-2">
+              <div class="text-[10px] text-slate-500">Allocated</div>
+              <div class="text-xs font-extrabold text-[#0D5C63]">${fmtMoney(totalAlloc)}</div>
+            </div>
+            <div class="bg-emerald-50 rounded-xl p-2">
+              <div class="text-[10px] text-emerald-700">Unallocated</div>
+              <div class="text-xs font-extrabold text-emerald-700">${fmtMoney(unalloc)}</div>
+            </div>
+            <div class="bg-amber-50 rounded-xl p-2">
+              <div class="text-[10px] text-amber-700">After Bills</div>
+              <div class="text-xs font-extrabold ${afterBills < 0 ? 'text-rose-600' : 'text-amber-700'}">${fmtMoney(afterBills)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bv-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-[#0f2a2e]">Salary Allocations (Dad, Savings, etc.)</h3>
+            <button onclick="openSalaryAllocModal()" class="px-3 py-1.5 rounded-xl bg-[#0D5C63] text-white text-[11px] font-bold">+ Add</button>
+          </div>
+          <div class="space-y-2">
+            ${allocs.length ? allocs.map(a => `
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                <div>
+                  <div class="text-xs font-bold text-[#0f2a2e]">${escapeHtml(a.title)}</div>
+                  <div class="text-[10px] text-slate-500">${escapeHtml(a.notes || '')}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-[#0D5C63]">${fmtMoney(a.amount)}</span>
+                  <button onclick="deleteSalaryAlloc('${a.id}')" class="text-[10px] text-rose-500 font-bold">✕</button>
+                </div>
+              </div>
+            `).join('') : `<div class="text-center text-xs text-slate-400 py-4">Add items like <b>Give to Dad</b>, <b>Personal Savings</b>, or <b>Room Rent</b>.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // MODALS: EXPENSE (SMART CONTEXT-AWARE FIELDS)
+    // =========================================================
     function showModal(html) {
       const root = document.getElementById('modalRoot');
-      if (!root) return;
-      root.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal-sheet">${html}</div></div>`;
+      const card = document.getElementById('modalCard');
+      card.innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      root.onclick = (e) => { if (e.target === root) closeModal(); };
     }
 
     function closeModal() {
       const root = document.getElementById('modalRoot');
-      if (root) root.innerHTML = '';
+      root.classList.add('hidden');
+      root.classList.remove('flex');
     }
 
-    function updateSmartContextFields(cat) {
-      const bikeBox = document.getElementById('ctxBikeBox');
-      const movieBox = document.getElementById('ctxMovieBox');
-      const rechBox = document.getElementById('ctxRechargeBox');
-      const otherBox = document.getElementById('ctxOtherBox');
-      const titleEl = document.getElementById('ctxHeaderTitle');
-      if (!bikeBox || !movieBox || !rechBox || !otherBox) return;
-      const isBike = cat === 'Fuel' || cat === 'Bike Maintenance';
-      const isMovie = cat === 'Movie / Entertainment';
-      const isRech = cat === 'Mobile Recharge';
-      bikeBox.classList.toggle('hidden', !isBike);
-      movieBox.classList.toggle('hidden', !isMovie);
-      rechBox.classList.toggle('hidden', !isRech);
-      otherBox.classList.toggle('hidden', isBike || isMovie || isRech);
-      if (titleEl) {
-        titleEl.textContent = isBike ? '🏍️ Bike Details (Optional)' : isMovie ? '🎬 Movie Details (Optional)' : isRech ? '📱 Recharge Details (Optional)' : '📝 Extra Note (Optional)';
-      }
-    }
-
-    function openExpenseModal(editId) {
-      const existing = editId ? (state.expenses || []).find(e => e.id === editId) : null;
+    function openExpenseModal(existingId = null) {
+      const existing = existingId ? (state.expenses || []).find(e => e.id === existingId) : null;
       const cat = existing ? existing.category : 'Fuel';
-      const isBike = cat === 'Fuel' || cat === 'Bike Maintenance';
-      const isMovie = cat === 'Movie / Entertainment';
-      const isRech = cat === 'Mobile Recharge';
-
-      const chips = CATEGORIES.map(c => `<button type="button" onclick="document.getElementById('expCategory').value='${c.name.replace(/'/g, "\\'")}';updateSmartContextFields('${c.name.replace(/'/g, "\\'")}');" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 hover:bg-teal-100 text-slate-700 transition">${c.icon} ${escapeHtml(c.name)}</button>`).join('');
-      const opts = CATEGORIES.map(c => `<option value="${escapeHtml(c.name)}" ${c.name === cat ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+      const dftDate = existing ? existing.date : toIsoDate(new Date());
 
       showModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-extrabold text-slate-900">${existing ? 'Edit Expense' : 'Add Expense'}</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm">✕</button>
-        </div>
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">${chips}</div>
-        <div class="space-y-2.5">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Title</label>
-            <input id="expTitle" type="text" value="${existing ? escapeHtml(existing.title) : ''}" placeholder="e.g. Petrol, Jio Recharge, Movie" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Amount Paid</label>
-              <input id="expAmount" type="number" inputmode="decimal" value="${existing ? existing.amount : ''}" placeholder="500" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Planned (Optional)</label>
-              <input id="expPlanned" type="number" inputmode="decimal" value="${existing && existing.plannedAmount ? existing.plannedAmount : ''}" placeholder="500" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Category</label>
-              <select id="expCategory" onchange="updateSmartContextFields(this.value)" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">${opts}</select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Date</label>
-              <input id="expDate" type="date" value="${existing ? existing.date : toIsoDate(new Date())}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs" />
-            </div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-[#0f2a2e]">${existing ? 'Edit Expense' : 'Add Expense'}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
           </div>
 
-          <!-- Smart Context-Aware Optional Details -->
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span id="ctxHeaderTitle" class="text-[11px] font-bold text-[#0D5C63]">${isBike ? '🏍️ Bike Details (Optional)' : isMovie ? '🎬 Movie Details (Optional)' : isRech ? '📱 Recharge Details (Optional)' : '📝 Extra Note (Optional)'}</span>
-              <span class="text-[9px] text-slate-400">Skip if not needed</span>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${CATEGORIES.map(c => `
+              <button type="button" onclick="selectExpenseCatChip('${escapeHtml(c.name)}')" data-expchip="${escapeHtml(c.name)}"
+                class="px-2.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap transition ${cat === c.name ? 'bg-[#0D5C63] text-white' : 'bg-slate-100 text-slate-600'}">
+                ${c.icon} ${escapeHtml(c.name)}
+              </button>
+            `).join('')}
+          </div>
+
+          <input id="expTitle" type="text" value="${escapeHtml(existing?.title || '')}" placeholder="Bill title (e.g. Petrol Refill)"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D5C63]" />
+
+          <div class="grid grid-cols-2 gap-2">
+            <input id="expAmount" type="number" value="${existing?.amount ?? ''}" placeholder="Actual Amount"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#0D5C63]" />
+            <input id="expPlanned" type="number" value="${existing?.plannedAmount ?? ''}" placeholder="Planned (optional)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D5C63]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <input id="expDate" type="date" value="${dftDate}"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0D5C63]" />
+            <select id="expMethod" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#0D5C63]">
+              ${['UPI', 'Cash', 'Card', 'Bank'].map(m => `<option ${existing?.method === m ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+          </div>
+
+          <input id="expCategory" type="hidden" value="${escapeHtml(cat)}" />
+
+          <!-- Smart Context-Aware Optional Fields -->
+          <div id="ctxBox" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div id="ctxLabel" class="text-[11px] font-bold text-[#0D5C63]">Optional Details</div>
+            <div id="ctxBike" class="grid grid-cols-2 gap-2 hidden">
+              <input id="expBikeOwner" type="text" value="${escapeHtml(existing?.bikeOwner || '')}" placeholder="Whose bike (My Bike)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+              <input id="expBikeNumber" type="text" value="${escapeHtml(existing?.bikeNumber || '')}" placeholder="Bike no (AP 04 XX)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
             </div>
-            <div id="ctxBikeBox" class="${isBike ? '' : 'hidden'} grid grid-cols-2 gap-2">
-              <input id="expBikeOwner" type="text" value="${existing ? escapeHtml(existing.bikeOwner || '') : ''}" placeholder="Whose bike (My Bike)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
-              <input id="expBikeNumber" type="text" value="${existing ? escapeHtml(existing.bikeNumber || '') : ''}" placeholder="AP 04 XX 1234" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
-            </div>
-            <div id="ctxMovieBox" class="${isMovie ? '' : 'hidden'} space-y-2">
+            <div id="ctxMovie" class="space-y-2 hidden">
               <div class="grid grid-cols-2 gap-2">
-                <input id="expMovieName" type="text" value="${existing ? escapeHtml(existing.movieName || '') : ''}" placeholder="Movie name" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
-                <input id="expTheatreName" type="text" value="${existing ? escapeHtml(existing.theatreName || '') : ''}" placeholder="Theatre name" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
+                <input id="expMovieName" type="text" value="${escapeHtml(existing?.movieName || '')}" placeholder="Movie name" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+                <input id="expTheatreName" type="text" value="${escapeHtml(existing?.theatreName || '')}" placeholder="Theatre name" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
               </div>
-              <input id="expTicketNotes" type="text" value="${existing ? escapeHtml(existing.ticketNotes || '') : ''}" placeholder="Tickets / snacks note (e.g. 2 tickets + popcorn)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
+              <input id="expTicketNotes" type="text" value="${escapeHtml(existing?.ticketNotes || '')}" placeholder="Tickets / snacks note" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
             </div>
-            <div id="ctxRechargeBox" class="${isRech ? '' : 'hidden'} grid grid-cols-2 gap-2">
-              <input id="expRechargeNumber" type="tel" value="${existing ? escapeHtml(existing.rechargeNumber || '') : ''}" placeholder="Mobile number" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
-              <input id="expRechargeOwner" type="text" value="${existing ? escapeHtml(existing.rechargeOwner || '') : ''}" placeholder="Whose number (My No.)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
+            <div id="ctxRecharge" class="grid grid-cols-2 gap-2 hidden">
+              <input id="expRechargeNum" type="tel" value="${escapeHtml(existing?.rechargeNumber || '')}" placeholder="Mobile number" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+              <input id="expRechargeOwner" type="text" value="${escapeHtml(existing?.rechargeOwner || '')}" placeholder="Whose number" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
             </div>
-            <div id="ctxOtherBox" class="${isBike || isMovie || isRech ? 'hidden' : ''}">
-              <p class="text-[10px] text-slate-400">Use the note field below for doctor/medical details or who this bill is for.</p>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Note (Optional)</label>
-            <input id="expNotes" type="text" value="${existing ? escapeHtml(existing.notes || '') : ''}" placeholder="Any extra note..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            <input id="expNotes" type="text" value="${escapeHtml(existing?.notes || '')}" placeholder="Extra note (optional)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
           </div>
 
           <div class="flex gap-2 pt-1">
-            ${existing ? `<button onclick="deleteExpense('${escapeHtml(existing.id)}')" class="px-4 py-2.5 rounded-2xl bg-rose-50 text-rose-600 font-bold text-xs">Delete</button>` : ''}
-            <button onclick="saveExpense('${existing ? escapeHtml(existing.id) : ''}')" class="flex-1 py-2.5 rounded-2xl bg-[#0D5C63] text-white font-bold text-xs shadow-md hover:bg-[#09474d] transition">${existing ? 'Update Expense' : 'Save Expense'}</button>
+            ${existing ? `<button onclick="deleteExpense('${existing.id}')" class="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Delete</button>` : ''}
+            <button onclick="saveExpense('${existing?.id || ''}')" class="flex-1 py-2.5 rounded-xl bg-[#0D5C63] text-white text-xs font-bold hover:bg-[#09474c] transition">Save Expense</button>
           </div>
         </div>
       `);
+      selectExpenseCatChip(cat);
     }
 
-    function saveExpense(editId) {
-      const title = document.getElementById('expTitle').value.trim();
+    function selectExpenseCatChip(catName) {
+      document.getElementById('expCategory').value = catName;
+      document.querySelectorAll('[data-expchip]').forEach(btn => {
+        const active = btn.dataset.expchip === catName;
+        btn.className = `px-2.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap transition ${active ? 'bg-[#0D5C63] text-white' : 'bg-slate-100 text-slate-600'}`;
+      });
+      const isBike = catName === 'Fuel' || catName === 'Bike Maintenance';
+      const isMovie = catName === 'Movie / Entertainment';
+      const isRech = catName === 'Mobile Recharge';
+      document.getElementById('ctxBike').classList.toggle('hidden', !isBike);
+      document.getElementById('ctxMovie').classList.toggle('hidden', !isMovie);
+      document.getElementById('ctxRecharge').classList.toggle('hidden', !isRech);
+      document.getElementById('ctxLabel').textContent = isBike ? '🏍️ Bike Details (Optional)' : isMovie ? '🎬 Movie Details (Optional)' : isRech ? '📱 Recharge Details (Optional)' : '📝 Extra Note (Optional)';
+    }
+
+    function saveExpense(existingId) {
       const amount = Number(document.getElementById('expAmount').value);
-      const plannedRaw = document.getElementById('expPlanned').value;
-      const plannedAmount = plannedRaw !== '' ? Number(plannedRaw) : null;
+      if (!amount || amount <= 0) return showToast('Enter a valid amount');
       const category = document.getElementById('expCategory').value;
-      const date = document.getElementById('expDate').value || toIsoDate(new Date());
-      const notes = document.getElementById('expNotes').value.trim();
-
-      if (!title || isNaN(amount) || amount <= 0) {
-        showToast('Enter a valid title and amount.');
-        return;
-      }
-
-      const payload = {
-        id: editId || `exp-${Date.now()}`,
-        title,
+      const obj = {
+        id: existingId || 'exp_' + Date.now(),
+        title: document.getElementById('expTitle').value.trim() || category,
         amount,
-        plannedAmount,
+        plannedAmount: Number(document.getElementById('expPlanned').value) || null,
         category,
-        date,
-        method: 'UPI',
-        notes,
-        bikeOwner: (document.getElementById('expBikeOwner')?.value || '').trim(),
-        bikeNumber: (document.getElementById('expBikeNumber')?.value || '').trim(),
-        movieName: (document.getElementById('expMovieName')?.value || '').trim(),
-        theatreName: (document.getElementById('expTheatreName')?.value || '').trim(),
-        ticketNotes: (document.getElementById('expTicketNotes')?.value || '').trim(),
-        rechargeNumber: (document.getElementById('expRechargeNumber')?.value || '').trim(),
-        rechargeOwner: (document.getElementById('expRechargeOwner')?.value || '').trim()
+        date: document.getElementById('expDate').value || toIsoDate(new Date()),
+        method: document.getElementById('expMethod').value,
+        notes: document.getElementById('expNotes').value.trim(),
+        bikeOwner: document.getElementById('expBikeOwner').value.trim(),
+        bikeNumber: document.getElementById('expBikeNumber').value.trim(),
+        movieName: document.getElementById('expMovieName').value.trim(),
+        theatreName: document.getElementById('expTheatreName').value.trim(),
+        ticketNotes: document.getElementById('expTicketNotes').value.trim(),
+        rechargeNumber: document.getElementById('expRechargeNum').value.trim(),
+        rechargeOwner: document.getElementById('expRechargeOwner').value.trim()
       };
-
-      if (!Array.isArray(state.expenses)) state.expenses = [];
-      if (editId) {
-        const idx = state.expenses.findIndex(e => e.id === editId);
-        if (idx >= 0) state.expenses[idx] = payload;
+      if (existingId) {
+        const idx = state.expenses.findIndex(e => e.id === existingId);
+        if (idx >= 0) state.expenses[idx] = obj;
       } else {
-        state.expenses.unshift(payload);
+        state.expenses.unshift(obj);
       }
       saveState();
       closeModal();
       renderApp();
-      showToast(editId ? 'Expense updated!' : 'Expense saved!');
+      showToast('Expense saved!');
     }
 
     function deleteExpense(id) {
-      state.expenses = (state.expenses || []).filter(e => e.id !== id);
+      state.expenses = state.expenses.filter(e => e.id !== id);
       saveState();
       closeModal();
       renderApp();
-      showToast('Expense deleted.');
+      showToast('Expense deleted');
     }
 
-    function toggleEmiInterestBox() {
-      const box = document.getElementById('emiInterestFields');
-      const chk = document.getElementById('emiHasInterest');
-      if (box && chk) box.classList.toggle('hidden', !chk.checked);
-    }
-
+    // =========================================================
+    // MODALS: EMI CREATE & INTERACTIVE DETAILS TABLE
+    // =========================================================
     function openEmiModal() {
-      const chips = EMI_PROVIDER_CHIPS.map(p => `<button type="button" onclick="document.getElementById('emiProvider').value='${p}'" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 hover:bg-teal-100 text-slate-700">${p}</button>`).join('');
       showModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-extrabold text-slate-900">Add EMI Plan</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm">✕</button>
-        </div>
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">${chips}</div>
         <div class="space-y-3">
-          <input id="emiProvider" type="text" placeholder="Provider (e.g. Slice, HDFC, Hand Loan)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-[#0f2a2e]">Add EMI Plan</h3>
+            <button onclick="closeModal()" class="text-slate-400 font-bold">✕</button>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${EMI_PROVIDER_CHIPS.map(p => `<button type="button" onclick="document.getElementById('emiProvider').value='${p}'" class="px-2.5 py-1 rounded-full bg-slate-100 text-[10px] font-bold whitespace-nowrap">${p}</button>`).join('')}
+          </div>
+          <input id="emiProvider" type="text" placeholder="Provider (e.g. Slice)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
           <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[10px] font-bold text-slate-500">Monthly Amount / Principal</label><input id="emiAmount" type="number" placeholder="2000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold" /></div>
-            <div><label class="text-[10px] font-bold text-slate-500">Total Months</label><input id="emiMonths" type="number" placeholder="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold" /></div>
+            <input id="emiTotal" type="number" placeholder="Total Amount (e.g. 6000)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+            <input id="emiMonths" type="number" placeholder="Months (e.g. 3)" value="3" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[10px] font-bold text-slate-500">Start Month</label><input id="emiStart" type="month" value="${selectedYearMonth}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs" /></div>
-            <div><label class="text-[10px] font-bold text-slate-500">Due Day (1-28)</label><input id="emiDueDay" type="number" min="1" max="28" value="5" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs" /></div>
+            <input id="emiStartYm" type="month" value="${getCurrentYearMonth()}" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            <input id="emiDueDay" type="number" min="1" max="31" value="5" placeholder="Due day" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
           </div>
-
-          <!-- Optional Interest Section -->
-          <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3 space-y-2.5">
-            <label class="flex items-center justify-between cursor-pointer">
-              <span class="text-xs font-extrabold text-amber-900">📈 Add Interest % (Optional)</span>
-              <input id="emiHasInterest" type="checkbox" onchange="toggleEmiInterestBox()" class="w-4 h-4 accent-[#0D5C63]" />
-            </label>
-            <div id="emiInterestFields" class="hidden space-y-2.5 pt-1">
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="text-[10px] font-bold text-slate-600">Total Cash / Principal</label>
-                  <input id="emiPrincipal" type="number" inputmode="decimal" placeholder="2000" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white text-xs font-bold" />
-                </div>
-                <div>
-                  <label class="text-[10px] font-bold text-slate-600">Interest % / month</label>
-                  <input id="emiInterestRate" type="number" step="0.1" inputmode="decimal" placeholder="e.g. 2" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white text-xs font-bold" />
-                </div>
-              </div>
-              <div class="space-y-1.5">
-                <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-amber-200 cursor-pointer">
-                  <input type="radio" name="emiInterestMode" value="reducing" checked class="mt-0.5 accent-[#0D5C63]" />
-                  <div class="text-[10px] leading-snug">
-                    <p class="font-bold text-slate-800">On Remaining Balance (Reducing)</p>
-                    <p class="text-slate-500">Take ₹2,000 & pay ₹200 → interest only on ₹1,800.</p>
-                  </div>
-                </label>
-                <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-amber-200 cursor-pointer">
-                  <input type="radio" name="emiInterestMode" value="flat" class="mt-0.5 accent-[#0D5C63]" />
-                  <div class="text-[10px] leading-snug">
-                    <p class="font-bold text-slate-800">On All Cash / Full Principal (Flat)</p>
-                    <p class="text-slate-500">Take ₹2,000 & pay ₹200 → interest still on full ₹2,000.</p>
-                  </div>
-                </label>
-              </div>
+          <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-2">
+            <div class="text-[11px] font-bold text-indigo-800">Optional Interest Rate (%)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="emiRate" type="number" step="0.1" placeholder="Interest % (0 = none)" class="px-3 py-2 rounded-xl border border-indigo-200 text-xs bg-white" />
+              <select id="emiMode" class="px-3 py-2 rounded-xl border border-indigo-200 text-xs bg-white">
+                <option value="reducing">Reducing (Remaining Balance)</option>
+                <option value="flat">Flat (Full Principal)</option>
+              </select>
             </div>
           </div>
-
-          <button onclick="saveEmiPlan()" class="w-full py-2.5 rounded-2xl bg-[#0D5C63] text-white font-bold text-xs shadow-md">Create Auto-Scheduled EMI</button>
+          <button onclick="saveNewEmi()" class="w-full py-2.5 rounded-xl bg-[#0D5C63] text-white text-xs font-bold">Create Auto-Scheduled EMI</button>
         </div>
       `);
     }
 
-    function saveEmiPlan() {
+    function saveNewEmi() {
       const provider = document.getElementById('emiProvider').value.trim();
-      const monthlyAmount = Number(document.getElementById('emiAmount').value);
-      const months = Number(document.getElementById('emiMonths').value);
-      const startYearMonth = document.getElementById('emiStart').value || selectedYearMonth;
-      const dueDay = Number(document.getElementById('emiDueDay').value || 5);
-      const hasInterest = document.getElementById('emiHasInterest')?.checked;
-      const interestRate = hasInterest ? Number(document.getElementById('emiInterestRate')?.value || 0) : 0;
-      const totalPrincipal = hasInterest
-        ? Number(document.getElementById('emiPrincipal')?.value || (monthlyAmount * months))
-        : (monthlyAmount * months);
-      const modeEl = document.querySelector('input[name="emiInterestMode"]:checked');
-      const interestMode = hasInterest && modeEl ? modeEl.value : 'reducing';
+      const total = Number(document.getElementById('emiTotal').value);
+      const months = Math.max(1, Number(document.getElementById('emiMonths').value) || 1);
+      if (!provider || !total) return showToast('Enter provider and total amount');
+      const startYm = document.getElementById('emiStartYm').value || getCurrentYearMonth();
+      const dueDay = Number(document.getElementById('emiDueDay').value) || 5;
+      const rate = Number(document.getElementById('emiRate').value) || 0;
+      const mode = document.getElementById('emiMode').value;
 
-      if (!provider || isNaN(monthlyAmount) || monthlyAmount <= 0 || isNaN(months) || months < 1) {
-        showToast('Enter valid provider, amount, and months.');
-        return;
-      }
-
-      const installments = generateInstallments(startYearMonth, dueDay, months, monthlyAmount, totalPrincipal, interestRate, interestMode);
-      const avgMonthly = installments.length > 0
-        ? Math.round(installments.reduce((s, i) => s + i.plannedAmount, 0) / installments.length)
-        : monthlyAmount;
-
+      const installments = generateInstallments({ totalPrincipal: total, months, startYearMonth: startYm, dueDay, interestRate: rate, interestMode: mode });
       state.emis.unshift({
-        id: `emi-${Date.now()}`,
+        id: 'emi_' + Date.now(),
         provider,
-        monthlyAmount: hasInterest && interestRate > 0 ? avgMonthly : monthlyAmount,
-        totalPrincipal,
-        interestRate,
-        interestMode,
+        totalPrincipal: total,
+        monthlyAmount: installments[0].plannedAmount,
         months,
-        startYearMonth,
+        interestRate: rate,
+        interestMode: mode,
+        startYearMonth: startYm,
         dueDay,
-        notes: '',
         installments
       });
       saveState();
       closeModal();
       renderApp();
-      showToast(`${provider} (${months} months${interestRate > 0 ? `, ${interestRate}% ${interestMode}` : ''}) added!`);
+      showToast(`${provider} EMI created (${months} months)!`);
     }
 
     function openEmiTableModal(emiId) {
-      const emi = (state.emis || []).find(e => e.id === emiId);
+      const emi = state.emis.find(e => e.id === emiId);
       if (!emi) return;
       const st = getEmiStats(emi);
-      const pct = st.totalMonths > 0 ? Math.round((st.paidMonths / st.totalMonths) * 100) : 0;
-      const hasInt = Number(emi.interestRate || 0) > 0;
-
-      const rows = (emi.installments || []).map(inst => {
-        const paid = inst.paid;
-        const actual = paid ? Number(inst.actualAmount != null ? inst.actualAmount : inst.plannedAmount) : null;
-        const intNote = hasInt && inst.interestPart != null ? `<div class="text-[8px] text-amber-700 font-semibold">Int: ${fmtMoney(inst.interestPart)}</div>` : '';
-        return `<tr class="border-b border-slate-100 text-[11px]">
-          <td class="py-2 px-1.5 font-bold">M${inst.monthIndex}</td>
-          <td class="py-2 px-1.5 text-slate-500">${fmtDate(inst.dueDate)}</td>
-          <td class="py-2 px-1.5 text-right tabular-nums">${fmtMoney(inst.plannedAmount)}${intNote}</td>
-          <td class="py-2 px-1.5 text-right font-bold tabular-nums">${paid ? fmtMoney(actual) : '—'}</td>
-          <td class="py-2 px-1.5 text-center">${paid ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[9px]">Paid</span>' : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold text-[9px]">Pending</span>'}</td>
-          <td class="py-2 px-1.5 text-right">
-            <button onclick="openPayEmiModal('${escapeHtml(emi.id)}',${inst.monthIndex})" class="px-2 py-1 rounded-lg ${paid ? 'bg-slate-100 text-slate-700' : 'bg-[#0D5C63] text-white'} font-bold text-[9px]">${paid ? 'Edit' : 'Pay'}</button>
-          </td>
-        </tr>`;
-      }).join('');
-
-      const intSummary = hasInt
-        ? `<div class="mb-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[10px] text-amber-900 flex items-center justify-between gap-2">
-            <span><b>${emi.interestRate}%/mo</b> • ${emi.interestMode === 'flat' ? 'Flat (on all cash)' : 'Reducing (on remaining)'}</span>
-            <span class="font-bold">Principal: ${fmtMoney(emi.totalPrincipal || (emi.monthlyAmount * emi.months))}</span>
-          </div>`
-        : '';
-
       showModal(`
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(emi.provider)} EMI Table</h3>
-            <p class="text-[11px] text-slate-500">${st.paidMonths}/${st.totalMonths} months completed</p>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="deleteEmiPlan('${escapeHtml(emi.id)}')" class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-600 text-[10px] font-bold">Delete</button>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm">✕</button>
-          </div>
-        </div>
-        ${intSummary}
-        <div class="grid grid-cols-3 gap-2 mb-3">
-          <div class="bg-slate-50 p-2 rounded-xl text-center"><p class="text-[9px] text-slate-400 font-bold">MONTHS</p><p class="text-sm font-extrabold">${st.totalMonths}</p></div>
-          <div class="bg-emerald-50 p-2 rounded-xl text-center"><p class="text-[9px] text-emerald-700 font-bold">PAID</p><p class="text-xs font-extrabold text-emerald-800">${fmtMoney(st.paidActual)}</p></div>
-          <div class="bg-rose-50 p-2 rounded-xl text-center"><p class="text-[9px] text-rose-600 font-bold">NEED TO PAY</p><p class="text-xs font-extrabold text-rose-700">${fmtMoney(st.remainingAmount)}</p></div>
-        </div>
-        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden mb-3"><div class="h-full bg-[#0D5C63] progress-shimmer" style="width:${pct}%"></div></div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="text-[9px] uppercase text-slate-400 border-b border-slate-200">
-                <th class="py-1.5 px-1.5">Mo</th><th class="py-1.5 px-1.5">Due</th><th class="py-1.5 px-1.5 text-right">Planned</th><th class="py-1.5 px-1.5 text-right">Paid</th><th class="py-1.5 px-1.5 text-center">Status</th><th class="py-1.5 px-1.5 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
-      `);
-    }
-
-    function openPayEmiModal(emiId, monthIndex) {
-      const emi = (state.emis || []).find(e => e.id === emiId);
-      if (!emi) return;
-      const inst = emi.installments.find(i => i.monthIndex === monthIndex);
-      if (!inst) return;
-      const defaultAmt = inst.actualAmount != null ? inst.actualAmount : inst.plannedAmount;
-      showModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(emi.provider)} — Month ${monthIndex}</h3>
-          <button onclick="openEmiTableModal('${escapeHtml(emiId)}')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm">←</button>
-        </div>
-        <p class="text-xs text-slate-500 mb-3">Planned EMI: <b>${fmtMoney(inst.plannedAmount)}</b> (enter extra or below if different)</p>
         <div class="space-y-3">
-          <input id="payActualAmt" type="number" inputmode="decimal" value="${defaultAmt}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-base font-extrabold tabular-nums" />
-          <input id="payNote" type="text" value="${escapeHtml(inst.note || '')}" placeholder="Optional note (e.g. late fee)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-          <div class="flex gap-2">
-            ${inst.paid ? `<button onclick="unmarkEmiPaid('${escapeHtml(emiId)}',${monthIndex})" class="px-3 py-2.5 rounded-2xl bg-rose-50 text-rose-600 text-xs font-bold">Mark Unpaid</button>` : ''}
-            <button onclick="confirmPayEmi('${escapeHtml(emiId)}',${monthIndex})" class="flex-1 py-2.5 rounded-2xl bg-[#0D5C63] text-white text-xs font-bold">Save Payment</button>
+          <div class="flex items-start justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-[#0f2a2e]">${escapeHtml(emi.provider)}</h3>
+              <p class="text-[11px] text-slate-500">${emi.interestRate ? `${emi.interestRate}% (${emi.interestMode === 'flat' ? 'Flat' : 'Reducing'}) • ` : ''}${st.totalMonths} months</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="deleteEmi('${emi.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Delete</button>
+              <button onclick="closeModal()" class="text-slate-400 font-bold px-1">✕</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+            <div class="bg-slate-50 p-2 rounded-xl"><div class="text-slate-500">Completed</div><div class="font-extrabold text-emerald-700">${st.paidMonths}/${st.totalMonths}</div></div>
+            <div class="bg-emerald-50 p-2 rounded-xl"><div class="text-emerald-700">Paid Money</div><div class="font-extrabold text-emerald-700">${fmtMoney(st.paidActual)}</div></div>
+            <div class="bg-amber-50 p-2 rounded-xl"><div class="text-amber-700">Need to Pay</div><div class="font-extrabold text-amber-700">${fmtMoney(st.remainingAmount)}</div></div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-[11px] text-left">
+              <thead class="bg-slate-100 text-slate-600">
+                <tr>
+                  <th class="p-2">Month</th>
+                  <th class="p-2">Due</th>
+                  <th class="p-2">Planned</th>
+                  <th class="p-2">Actual</th>
+                  <th class="p-2">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${emi.installments.map(ins => `
+                  <tr>
+                    <td class="p-2 font-bold">M${ins.monthIndex}</td>
+                    <td class="p-2 whitespace-nowrap">${fmtDate(ins.dueDate)}</td>
+                    <td class="p-2">${fmtMoney(ins.plannedAmount)}</td>
+                    <td class="p-2 font-bold">${ins.paid ? fmtMoney(ins.actualAmount) : '-'}</td>
+                    <td class="p-2">
+                      <button onclick="openPayInstallmentPrompt('${emi.id}', ${ins.monthIndex})"
+                        class="px-2 py-1 rounded-lg text-[10px] font-bold ${ins.paid ? 'bg-slate-100 text-slate-700' : 'bg-[#0D5C63] text-white'}">
+                        ${ins.paid ? 'Edit' : 'Pay'}
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
           </div>
         </div>
       `);
     }
 
-    function confirmPayEmi(emiId, monthIndex) {
+    function openPayInstallmentPrompt(emiId, monthIndex) {
       const emi = state.emis.find(e => e.id === emiId);
-      const inst = emi.installments.find(i => i.monthIndex === monthIndex);
-      const amt = Number(document.getElementById('payActualAmt').value);
-      if (isNaN(amt) || amt <= 0) { showToast('Enter a valid amount.'); return; }
-      inst.paid = true;
-      inst.actualAmount = amt;
-      inst.paidDate = toIsoDate(new Date());
-      inst.note = document.getElementById('payNote').value.trim();
+      const ins = emi?.installments.find(i => i.monthIndex === monthIndex);
+      if (!ins) return;
+      showModal(`
+        <div class="space-y-3">
+          <h3 class="text-sm font-extrabold text-[#0f2a2e]">${escapeHtml(emi.provider)} — Month ${monthIndex}</h3>
+          <p class="text-xs text-slate-500">Planned: <b>${fmtMoney(ins.plannedAmount)}</b> • Enter actual amount paid (extra or below):</p>
+          <input id="payActualInput" type="number" value="${ins.actualAmount ?? ins.plannedAmount}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+          <div class="flex gap-2">
+            ${ins.paid ? `<button onclick="unpayInstallment('${emiId}', ${monthIndex})" class="px-3 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Reset</button>` : ''}
+            <button onclick="confirmPayInstallment('${emiId}', ${monthIndex})" class="flex-1 py-2.5 rounded-xl bg-[#0D5C63] text-white text-xs font-bold">Save Payment</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmPayInstallment(emiId, monthIndex) {
+      const emi = state.emis.find(e => e.id === emiId);
+      const ins = emi?.installments.find(i => i.monthIndex === monthIndex);
+      if (!ins) return;
+      ins.paid = true;
+      ins.actualAmount = Number(document.getElementById('payActualInput').value) || ins.plannedAmount;
       saveState();
       renderApp();
       openEmiTableModal(emiId);
       showToast('EMI installment updated!');
     }
 
-    function unmarkEmiPaid(emiId, monthIndex) {
+    function unpayInstallment(emiId, monthIndex) {
       const emi = state.emis.find(e => e.id === emiId);
-      const inst = emi.installments.find(i => i.monthIndex === monthIndex);
-      inst.paid = false;
-      inst.actualAmount = null;
-      inst.paidDate = null;
+      const ins = emi?.installments.find(i => i.monthIndex === monthIndex);
+      if (!ins) return;
+      ins.paid = false;
+      ins.actualAmount = null;
       saveState();
       renderApp();
       openEmiTableModal(emiId);
     }
 
-    function deleteEmiPlan(id) {
+    function deleteEmi(id) {
       state.emis = state.emis.filter(e => e.id !== id);
       saveState();
       closeModal();
       renderApp();
-      showToast('EMI plan deleted.');
+      showToast('EMI deleted');
     }
 
-    function openSettingsModal() {
+    // =========================================================
+    // MODALS: SAVINGS & SALARY ALLOCATIONS
+    // =========================================================
+    function openSavingsModal() {
       showModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-extrabold text-slate-900">Settings & Data</h3>
-          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm">✕</button>
+        <div class="space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-base font-extrabold text-[#0f2a2e]">Add Saving Deposit</h3>
+            <button onclick="closeModal()" class="text-slate-400 font-bold">✕</button>
+          </div>
+          <input id="savTitle" type="text" placeholder="Title (e.g. Emergency Fund)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="savAmt" type="number" placeholder="Amount" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+            <input id="savDate" type="date" value="${toIsoDate(new Date())}" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <input id="savNotes" type="text" placeholder="Note (optional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          <button onclick="saveSaving()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Save Deposit</button>
         </div>
-        <div class="space-y-3 text-xs">
+      `);
+    }
+
+    function saveSaving() {
+      const amount = Number(document.getElementById('savAmt').value);
+      if (!amount || amount <= 0) return showToast('Enter valid amount');
+      state.savings.unshift({
+        id: 'sav_' + Date.now(),
+        title: document.getElementById('savTitle').value.trim() || 'Savings',
+        amount,
+        date: document.getElementById('savDate').value || toIsoDate(new Date()),
+        notes: document.getElementById('savNotes').value.trim()
+      });
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Saving added!');
+    }
+
+    function deleteSaving(id) {
+      state.savings = state.savings.filter(s => s.id !== id);
+      saveState();
+      renderApp();
+    }
+
+    function openSalaryAllocModal() {
+      showModal(`
+        <div class="space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-base font-extrabold text-[#0f2a2e]">Add Salary Allocation</h3>
+            <button onclick="closeModal()" class="text-slate-400 font-bold">✕</button>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${SALARY_CHIPS.map(c => `<button type="button" onclick="document.getElementById('salTitle').value='${c}'" class="px-2.5 py-1 rounded-full bg-slate-100 text-[10px] font-bold whitespace-nowrap">${c}</button>`).join('')}
+          </div>
+          <input id="salTitle" type="text" placeholder="e.g. Give to Dad" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <input id="salAmt" type="number" placeholder="Amount" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold" />
+          <input id="salNotes" type="text" placeholder="Note (optional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          <button onclick="saveSalaryAlloc()" class="w-full py-2.5 rounded-xl bg-[#0D5C63] text-white text-xs font-bold">Save Allocation</button>
+        </div>
+      `);
+    }
+
+    function saveSalaryAlloc() {
+      const amount = Number(document.getElementById('salAmt').value);
+      const title = document.getElementById('salTitle').value.trim();
+      if (!title || !amount) return showToast('Enter title and amount');
+      state.salaryAllocations.push({ id: 'sal_' + Date.now(), title, amount, notes: document.getElementById('salNotes').value.trim() });
+      saveState();
+      closeModal();
+      renderApp();
+    }
+
+    function deleteSalaryAlloc(id) {
+      state.salaryAllocations = state.salaryAllocations.filter(a => a.id !== id);
+      saveState();
+      renderApp();
+    }
+
+    // =========================================================
+    // SETTINGS, BACKUPS & LOCAL ARCHIVE MANAGER
+    // =========================================================
+    function openSettingsModal() {
+      const archives = listArchiveMonths(currentUserId);
+      showModal(`
+        <div class="space-y-4">
+          <div class="flex justify-between items-center">
+            <h3 class="text-base font-extrabold text-[#0f2a2e]">Settings & Backups</h3>
+            <button onclick="closeModal()" class="text-slate-400 font-bold">✕</button>
+          </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="font-bold text-slate-500">Currency</label>
-              <select onchange="state.settings.currency=this.value;saveState();renderApp();" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-white">
-                ${['₹', '$', '€', '£'].map(c => `<option value="${c}" ${state.settings.currency === c ? 'selected' : ''}>${c}</option>`).join('')}
+              <label class="text-[10px] font-bold text-slate-500">Currency</label>
+              <select id="setCurrency" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                ${['₹', '$', '€', '£'].map(c => `<option ${state.settings.currency === c ? 'selected' : ''}>${c}</option>`).join('')}
               </select>
             </div>
             <div>
-              <label class="font-bold text-slate-500">Monthly Budget</label>
-              <input type="number" value="${state.settings.monthlyBudget}" onchange="state.settings.monthlyBudget=Number(this.value||12000);saveState();renderApp();" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 font-bold" />
+              <label class="text-[10px] font-bold text-slate-500">Monthly Budget</label>
+              <input id="setBudget" type="number" value="${state.settings.monthlyBudget}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-2">
-            <button onclick="exportCSV()" class="py-2.5 rounded-xl bg-emerald-50 text-emerald-700 font-bold">Export CSV</button>
-            <button onclick="state=getDefaultState();saveState();closeModal();renderApp();showToast('Demo data restored');" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Reset Demo</button>
+          <button onclick="state.settings.currency=document.getElementById('setCurrency').value; state.settings.monthlyBudget=Number(document.getElementById('setBudget').value)||12000; saveState(); closeModal(); renderApp(); showToast('Settings saved');"
+            class="w-full py-2.5 rounded-xl bg-[#0D5C63] text-white text-xs font-bold">Save Preferences</button>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+            <button onclick="exportCSV()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Export CSV</button>
+            <button onclick="exportFullJSON()" class="py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">Export JSON</button>
           </div>
+
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+            <div class="text-xs font-bold text-amber-900">📦 Local Monthly Archives</div>
+            ${archives.length ? archives.map(ym => `
+              <div class="flex items-center justify-between text-xs bg-white px-3 py-1.5 rounded-xl">
+                <span class="font-semibold">${fmtYearMonthLabel(ym)}</span>
+                <button onclick="downloadArchivedMonth('${ym}')" class="text-[#0D5C63] font-bold text-[11px]">Download JSON</button>
+              </div>
+            `).join('') : `<div class="text-[11px] text-amber-800">No archived months yet. Past months auto-archive here on the 1st.</div>`}
+          </div>
+
+          <button onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Sign Out (${escapeHtml(currentUserId)})</button>
         </div>
       `);
     }
 
     function exportCSV() {
-      const headers = ['Date', 'Title', 'Category', 'Amount', 'Planned', 'Bike', 'Movie', 'Recharge', 'Notes'];
-      const rows = (state.expenses || []).map(e => [
-        e.date, e.title, e.category, e.amount, e.plannedAmount || '',
-        `${e.bikeOwner || ''} ${e.bikeNumber || ''}`.trim(),
-        `${e.movieName || ''} ${e.theatreName || ''}`.trim(),
-        `${e.rechargeNumber || ''} ${e.rechargeOwner || ''}`.trim(),
-        e.notes || ''
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
-      const csv = [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `billvault-${selectedYearMonth}.csv`;
-      a.click();
-      showToast('CSV downloaded!');
-    }
-
-    // =========================================================================
-    // NAVIGATION & BOOTSTRAP
-    // =========================================================================
-    function switchTab(tab) {
-      activeTab = tab;
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
+      const rows = [['Date', 'Title', 'Category', 'Amount', 'Planned', 'Method', 'Bike No', 'Movie', 'Theatre', 'Recharge No', 'Whose No', 'Notes']];
+      (state.expenses || []).forEach(e => {
+        rows.push([e.date, e.title, e.category, e.amount, e.plannedAmount || '', e.method, e.bikeNumber || '', e.movieName || '', e.theatreName || '', e.rechargeNumber || '', e.rechargeOwner || '', e.notes || '']);
       });
-      hideDonutTooltip();
-      renderApp();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `billvault_${currentUserId}_${getCurrentYearMonth()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported!');
     }
 
-    function renderApp() {
-      const main = document.getElementById('appMain');
-      if (!main) return;
-      if (activeTab === 'home') main.innerHTML = renderHomeTab();
-      else if (activeTab === 'expenses') main.innerHTML = renderExpensesTab();
-      else if (activeTab === 'emis') main.innerHTML = renderEmisTab();
-      else if (activeTab === 'savings') main.innerHTML = renderSavingsTab();
-      else if (activeTab === 'analytics') main.innerHTML = renderAnalyticsTab();
+    function exportFullJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `billvault_${currentUserId}_backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup exported!');
     }
 
-    window.addEventListener('online', updateHeaderStatus);
-    window.addEventListener('offline', updateHeaderStatus);
-    document.addEventListener('DOMContentLoaded', () => {
-      updateHeaderStatus();
-      updateNotifBadge();
-      renderApp();
+    // =========================================================
+    // ADMIN CONTROL PANEL (KEY: 400814)
+    // =========================================================
+    function openAdminAuthModal() {
+      showModal(`
+        <div class="space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-base font-extrabold text-amber-700">🔑 Admin Key</h3>
+            <button onclick="closeModal()" class="text-slate-400 font-bold">✕</button>
+          </div>
+          <input id="adminKeyInput" type="password" placeholder="Enter admin password" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 text-sm font-bold" />
+          <button onclick="verifyAdminKey()" class="w-full py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold">Unlock Admin Panel</button>
+        </div>
+      `);
+    }
+
+    async function verifyAdminKey() {
+      const val = document.getElementById('adminKeyInput').value;
+      if (val !== ADMIN_PASSWORD_KEY) return showToast('Invalid Admin Key!');
+      openAdminPanelModal();
+    }
+
+    async function openAdminPanelModal() {
+      let rows = [];
+      try { if (navigator.onLine) rows = await sbListAllRows(); } catch {}
+      const userRows = rows.filter(r => r.id !== ADMIN_DOC_ID);
+
+      showModal(`
+        <div class="space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-base font-extrabold text-[#0f2a2e]">🛡️ Admin Control Panel</h3>
+            <button onclick="closeModal()" class="text-slate-400 font-bold">✕</button>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+            <div class="text-xs font-bold text-amber-900">Startup Announcement / Backup Dialog</div>
+            <input id="admTitle" type="text" value="${escapeHtml(adminConfig.dialogTitle)}" placeholder="Dialog Title (e.g. Monthly Backup)" class="w-full px-3 py-2 rounded-xl border border-amber-200 text-xs bg-white" />
+            <textarea id="admMsg" rows="3" placeholder="Message shown when users open the app..." class="w-full px-3 py-2 rounded-xl border border-amber-200 text-xs bg-white">${escapeHtml(adminConfig.dialogMessage)}</textarea>
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
+                <input id="admShow" type="checkbox" ${adminConfig.showDialog ? 'checked' : ''} /> Show on Startup
+              </label>
+              <input id="admMb" type="number" value="${adminConfig.reportedDbMb || 0}" placeholder="DB MB" class="w-24 px-2 py-1 rounded-lg border border-amber-200 text-xs bg-white" />
+            </div>
+            <button onclick="saveAdminConfig()" class="w-full py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Publish to All Users</button>
+          </div>
+          <div class="text-xs font-bold text-[#0f2a2e]">Cloud Users (${userRows.length})</div>
+          <div class="max-h-36 overflow-y-auto space-y-1.5">
+            ${userRows.map(r => `
+              <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 text-[11px]">
+                <span class="font-bold">${escapeHtml(r.id)}</span>
+                <button onclick="adminDeleteCloudUser('${escapeHtml(r.id)}')" class="text-rose-600 font-bold text-[10px]">Delete</button>
+              </div>
+            `).join('') || `<div class="text-[11px] text-slate-400">No cloud users yet.</div>`}
+          </div>
+        </div>
+      `);
+    }
+
+    async function saveAdminConfig() {
+      adminConfig = {
+        dialogTitle: document.getElementById('admTitle').value.trim(),
+        dialogMessage: document.getElementById('admMsg').value.trim(),
+        showDialog: document.getElementById('admShow').checked,
+        reportedDbMb: Number(document.getElementById('admMb').value) || 0,
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        await sbUpsertRow(ADMIN_DOC_ID, adminConfig);
+        showToast('Published to Supabase!');
+        closeModal();
+      } catch {
+        showToast('Publish failed (check internet)');
+      }
+    }
+
+    async function adminDeleteCloudUser(id) {
+      try {
+        await sbDeleteRow(id);
+        showToast(`Deleted ${id}`);
+        openAdminPanelModal();
+      } catch {
+        showToast('Delete failed');
+      }
+    }
+
+    // =========================================================
+    // BOOTSTRAP
+    // =========================================================
+    window.addEventListener('online', () => { updateHeaderStatus(); showToast('Back online! Sync enabled'); });
+    window.addEventListener('offline', () => { updateHeaderStatus(); showToast('Offline — saving locally'); });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadAdminConfig();
+
+      // Pre-fill login only if user checked "Save Password"
+      try {
+        const rem = JSON.parse(localStorage.getItem(REMEMBER_KEY) || 'null');
+        if (rem && rem.userId) {
+          document.getElementById('loginUserId').value = rem.userId;
+          document.getElementById('loginPassword').value = rem.pwd || '';
+          document.getElementById('loginRemember').checked = true;
+        }
+      } catch {}
+
+      // Resume active session tab if already logged in
+      try {
+        const sess = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+        if (sess && sess.userId) {
+          currentUserId = sess.userId;
+          currentUserHash = sess.hash;
+          const localRaw = localStorage.getItem(DATA_PREFIX + currentUserId);
+          state = localRaw ? normalizeState(JSON.parse(localRaw)) : getDefaultState();
+          enterApp();
+        }
+      } catch {}
     });
   </script>
 </body>
